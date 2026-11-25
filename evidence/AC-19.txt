@@ -1,0 +1,21 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-19
+
+## 步骤 1：GET /api/v1/fill/qa-w39（首次打开）
+  >> GET /api/v1/fill/qa-w39: {"code":0,"data":{"status":"open","week":{"iso_year":2026,"iso_week":39,"label":"2026-W39","week_start":"2026-09-21","week_end":"2026-09-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规…(共 1167 字符)
+PASS  首次打开写入 1 条 link_opened   [rows=1]
+## 步骤 2：同一 token 再打开一次（6 小时去重）
+  >> GET /api/v1/fill/qa-w39: {"code":0,"data":{"status":"open","week":{"iso_year":2026,"iso_week":39,"label":"2026-W39","week_start":"2026-09-21","week_end":"2026-09-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规…(共 1167 字符)
+PASS  6 小时内重复打开不重复记事件   [rows=1]
+## 步骤 3：提交成功
+  >> POST submit: {"code":0,"data":{"score":6,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":0,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  提交返回 code=0   [0]
+PASS  link_opened 恰好 1 条   [[{"id":2,"kind":"link_opened","week_id":2,"detail":"null"}]]
+PASS  form_submitted 恰好 1 条   [[{"id":3,"kind":"form_submitted","week_id":2,"detail":"score=6/12"}]]
+PASS  两者 week_id 相同且等于该周 → 可按周关联   [week_id=2/2 期望 2]
+PASS  时序 link_opened.id < form_submitted.id   [2<3]
+  >> events: [{"id":2,"kind":"link_opened","week_id":2,"detail":"null"},{"id":3,"kind":"form_submitted","week_id":2,"detail":"score=6/12"}]

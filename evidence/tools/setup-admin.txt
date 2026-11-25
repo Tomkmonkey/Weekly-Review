@@ -1,0 +1,6 @@
+# 准备：在独立实例 3311 上首次设置后台密码（B4 首次路径，无需会话）
+# date: 2026-11-23T22:41:57+01:00
+# cmd: curl -sS -i -c evidence/tools/cookie.txt -X POST -H 'Content-Type: application/json' -H 'Origin: http://localhost:3311' -d '{"next_password":"QaFixturePass2026!"}' http://localhost:3311/api/v1/admin/password
+
+
+## 会话校验

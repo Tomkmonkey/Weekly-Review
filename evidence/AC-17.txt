@@ -1,0 +1,20 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-17
+
+## 连续 5 次错误密码
+  第 1 次: code=1003 status=401 data={"remaining_attempts":4}
+  第 2 次: code=1003 status=401 data={"remaining_attempts":3}
+  第 3 次: code=1003 status=401 data={"remaining_attempts":2}
+  第 4 次: code=1003 status=401 data={"remaining_attempts":1}
+  第 5 次: code=1004 status=429 data={"locked_until_ms":1795471188784}
+PASS  前 4 次返回 1003 且 remaining_attempts 递减   [[[1003,4],[1003,3],[1003,2],[1003,1]]]
+  >> 第 6 次用正确密码登录: {"code":1004,"data":{"locked_until_ms":1795471188784},"message":"错误次数过多，请 15 分钟后再试"}
+PASS  第 6 次（正确密码）返回 1004/429   [1004/429]
+PASS  带 locked_until_ms   [{"locked_until_ms":1795471188784}]
+PASS  auth_fail_count 已达 5   [5]
+PASS  auth_lock_until 约等于 now+15 分钟（±2 分钟）   [2026-11-23T21:59:48.784Z vs 期望约 2026-11-23T21:59:48.946Z]
+PASS  锁定期内正确密码仍进不去   [1004]

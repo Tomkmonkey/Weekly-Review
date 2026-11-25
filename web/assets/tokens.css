@@ -1,0 +1,134 @@
+/* ==========================================================================
+   tokens.css — 设计契约的可执行形态
+   周会系统 Weekly Review ｜ v1.0 ｜ 2026-11-23
+   来源：.design/DESIGN.md §1–§3。机器镜像：.design/design-tokens.json
+   约束：本文件只有变量，没有组件样式（组件样式归前端 base.css）
+         CSP style-src 'self'：本文件必须外链，不许内联
+   ========================================================================== */
+
+:root{
+  /* ---- 底与面：纯白，同值。全站只有一种底色。 ---- */
+  --bg:#ffffff;
+  --surface:#ffffff;
+
+  /* ---- 墨色阶：三档，各有唯一职责 ---- */
+  --ink:#16181a;          /* 正文/题干/标题。17.80:1 on white */
+  --muted:#5f6469;        /* 元信息/说明/轴标签/生效方式。5.98:1 */
+  --ink-disabled:#8f9499; /* 仅 disabled 控件文字。3.06:1（豁免项） */
+
+  /* ---- 线：两档，职责不重叠 ---- */
+  --line:#e4e5e4;         /* 分区线，非文本，1.26:1，不承载信息 */
+  --line-strong:#8b9195;  /* 输入框与选项按钮描边，3.19:1（WCAG 1.4.11 需 3:1） */
+  --line-hover:#6b7175;   /* 描边悬停，4.4:1 */
+
+  /* ---- 强调：全站唯一彩色。只出现在 主按钮/当前区间/趋势线 三处 ---- */
+  --accent:#3d566b;       /* 白字压上 7.66:1；自己压白底 7.66:1 */
+  --accent-hover:#324a5c;
+  --accent-active:#2b414f;
+  --accent-weak:#f3f5f6;  /* 唯一浅底：行悬停、当前区间、禁用按钮底 */
+  --on-accent:#ffffff;
+
+  /* ---- 焦点：2px outline + 2px offset。不许改成 box-shadow ---- */
+  --focus:#3d566b;
+
+  /* ---- 语义四件套：必须成对使用（浅底 + 深一档文字） ---- */
+  --info:#1a5fb4;      --info-bg:#edf2f9;      --info-text:#0d4794;
+  --warning:#8a5a00;   --warning-bg:#f6f2eb;   --warning-text:#6f4900;
+  --danger:#c32d28;    --danger-bg:#faeeee;    --danger-text:#a3201c;
+  --success:#1f6f4a;   --success-bg:#edf3f1;   --success-text:#155738;
+
+  /* ---- 字号八档：不许出现 18/19/21 ---- */
+  --fs-small:13px;    --lh-small:1.5;
+  --fs-body-sm:15px;  --lh-body-sm:1.6;
+  --fs-body:17px;     --lh-body:1.7;
+  --fs-lead:22px;     --lh-lead:1.5;
+  --fs-block:26px;    --lh-block:1.4;
+  --fs-section:34px;  --lh-section:1.32;
+  --fs-title:46px;    --lh-title:1.32;
+  --fs-display:61px;  --lh-display:1.32;
+
+  /* ---- 字体：零 web font（60KB 预算 + CSP 无 font-src） ---- */
+  --font-sans:"PingFang SC","Hiragino Sans GB","HarmonyOS Sans SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --font-mono:"SFMono-Regular","SF Mono","Menlo","Consolas","Liberation Mono",monospace;
+
+  /* ---- 间距九档：不许出现 5/7/10/13/15/20/22/30/40 ---- */
+  --sp-xs:4px;   --sp-sm:8px;   --sp-md:12px; --sp-base:16px;
+  --sp-lg:24px;  --sp-xl:32px;  --sp-2xl:48px; --sp-3xl:72px; --sp-4xl:112px;
+
+  /* ---- 圆角四档：全站上限 8px ---- */
+  --r-none:0;    /* 分区线/图表轨/柱/状态条 */
+  --r-sm:2px;    /* 按钮/输入框/选项按钮 */
+  --r-md:4px;    /* Toast/小标签底 */
+  --r-lg:8px;    /* 只有浮层与弹层 */
+  --r-round:50%; /* 只有趋势图的数据点 */
+
+  /* ---- 容器 ---- */
+  --gutter:16px;         /* <480；480-767 覆盖为 24px */
+  --measure-form:760px;  /* 判断题/填空题列硬上限 */
+  --measure-read:640px;  /* 纯阅读段行宽上限，约 34 汉字 */
+
+  /* ---- 动效：全站 4 处 ---- */
+  --dur-state:150ms;
+  --dur-overlay:200ms;
+  --dur-replace:280ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+
+  /* ---- 层级：七档，数字以 DESIGN.md §3 为准 ----
+     本文件会被原样贴进 base.css 顶部，所以这里定义 = base.css 落地。
+     唯一不可协商的顺序：base < dropdown < backdrop < overlay < toast
+     理由：后台在弹层里保存失败、趋势页弹层里点重新填写失败，这两个场景
+          Toast 与 overlay 同时出现；Toast 在下层会被遮罩吃掉，
+          用户只看到「什么都没发生」。
+     不许出现 999 / 9999，也不许在组件里就地写数字。 */
+  --z-base:0;
+  --z-header:10;
+  --z-dropdown:20;
+  --z-backdrop:30;
+  --z-overlay:40;
+  --z-toast:60;
+  --z-skip:70;
+
+  /* ---- 图表 ---- */
+  --chart-line:2px;
+  --chart-dot:3px;
+  --chart-dot-active:4px;
+  --chart-dot-ring:2px;
+  --chart-h-desktop:240px;
+  --chart-h-mobile:200px;
+  --chart-bar:6px;   /* 四定律刻度轨填充高度 */
+
+  /* ---- 弹层专属（唯一允许用阴影的地方） ---- */
+  --shadow-pop:0 8px 24px rgba(22,24,26,.10), 0 1px 2px rgba(22,24,26,.06);
+}
+
+/* body 基线：tabular-nums 是硬要求 —— 缺了数字列会左右摇晃，
+   不报错、不崩、截图也看不出，只有并排渲染 9 / 12 与 10 / 12 才能发现 */
+body{
+  font-family:var(--font-sans);
+  font-size:var(--fs-body);
+  line-height:var(--lh-body);
+  color:var(--ink);
+  background:var(--bg);
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* 焦点环：全站唯一写法。不许改成 box-shadow（overflow:hidden 会被裁掉） */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* 容器：三档 + 1280 只放大内边距（内容列宽在 1024-1439 保持稳定） */
+.wrap{width:100%;margin-inline:auto;padding-inline:var(--gutter)}
+@media (min-width:480px){ .wrap{padding-inline:24px} }
+@media (min-width:768px){ .wrap{max-width:1040px;padding-inline:32px} }
+@media (min-width:1280px){ .wrap{padding-inline:48px} }
+@media (min-width:1440px){ .wrap{max-width:1200px;padding-inline:48px} }
+
+.col-form{max-width:var(--measure-form)}
+.col-read{max-width:var(--measure-read)}
+
+/* 动效降级 */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=Weekly Review
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=weekly
+Group=weekly
+WorkingDirectory=/opt/weekly-review
+EnvironmentFile=/opt/weekly-review/.env
+Environment=NODE_ENV=production
+# 必须写 node 的绝对路径。systemd 读不到 nvm 的 PATH，写 node 会 status=203/EXEC。
+# 用 `which node` 查真实路径后替换下面这行。
+ExecStart=/usr/local/bin/node server/index.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=weekly-review
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# ProtectSystem=strict 下只有这个目录可写。日志走 stdout，所以不需要别处可写。
+ReadWritePaths=/opt/weekly-review/data
+# 不要在 unit 里设 TZ：本系统按 settings.timezone 计算（不依赖进程时区），设了反而误导后来者。
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-06/07
+
+  >> 首次提交: {"code":0,"data":{"score":9,"max_score":11,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":1,"max":3}]},"message":""}
+  >> GET /fill/qa-w52（已提交态）: {"code":0,"data":{"status":"submitted","week":{"iso_year":2026,"iso_week":52,"label":"2026-W52","week_start":"2026-12-21","week_end":"2026-12-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规模"},{"id":"L3-2","law":"L3","seq":2,"text":"本周我提前把要用的东西准备好了（衣服拿出来、文件下载好、工具摆桌上）"},{"id":"L3-3","law":"L3","seq":3,"text":"本周我关掉或移开了一个会打断我的东西（消息通知、短视频、走到就有人聊天的位置）"},{"id":"L4-1","law":"L4","seq":1,"text":"本周做完之后，我做了记录或打了勾"},{"id":"L4-2","law":"L4","seq":2,"text":"本周做完一件…(共 1326 字符)
+PASS  status = submitted   [submitted]
+PASS  带 submitted.at/score/max_score/laws   [["at","at_ms","score","max_score","laws"]]
+PASS  响应不含填空原文   [clean]
+PASS  响应不含任何答案值（无 "value" 字段）   [clean]
+PASS  响应不含 answers 数组   [status,week,questions,max_score,expires_at,expires_at_ms,submitted]
+FAIL  首次提交后 answers 行数 = 12   [11]
+  >> 未带 confirm_overwrite 再提交: {"code":1008,"data":null,"message":"本周已填写，是否覆盖"}
+PASS  未带 confirm_overwrite → 1008/409   [1008/409]
+  >> 带 confirm_overwrite 覆盖提交: {"code":0,"data":{"score":6,"max_score":11,"submitted_at":"2026-11-24T05:44:48+08:00","overwritten":true,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":1,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  覆盖成功且 overwritten=true   [0/true]
+PASS  同周只留 1 条 weeks 记录   [1]
+FAIL  answers 不重复累积（仍 12 行）   [11]
+PASS  answers 无重复 question_id   [[]]
+PASS  updated_at 变化   [1795470287996 → 1795470288014]
+PASS  score 为本次提交值 6   [6]
+PASS  version 递增（审计覆盖次数）   [2 → 3]
+PASS  reflections 被覆盖为本次值   [QAMARK-06B-F1]
+FAIL  幂等：同内容再覆盖一次，answers 仍 12 行   [11]

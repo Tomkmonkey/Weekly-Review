@@ -1,0 +1,19 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+F2
+
+## 未授权（不带 Cookie）GET /api/v1/weeks/2026/39
+  >> response: {"code":0,"data":{"week":{"iso_year":2026,"iso_week":39,"week_start":"2026-09-21"},"submitted_at":"2026-11-24T05:44:47+08:00","submitted_at_ms":1795470287578,"score":6,"max_score":12,"answers":[{"question_id":"L1-1","law":"L1","seq":1,"value":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","law":"L1","seq":2,"value":1,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"question_id":"L1-3","law":"L1","seq":3,"value":1,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"question_id":"L2-1","law":"L2","seq":1,"value":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"question_id":"L2-2","law":"L2","seq":2,"value":1,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"question_id":"L2-3","law":"L2","seq":3,"value":1,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"question_id":"L3-1","law":"L3","seq":1,"value":0,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规模"},{"question_id":"L3-2","l…(共 1393 字符)
+PASS  answers 有 12 条且带数值 value   [12 条 / 111111000000]
+PASS  answers 带题干快照 text   [ok]
+PASS  reflections === null   [null]
+PASS  reflections_locked === true   [true]
+PASS  响应内不含 QAMARK（填空原文）   [clean]
+## 未授权 + 不存在的周 → 1009
+PASS  未提交/不存在的周返回 1009（不是 1002，也不是空对象）   [1009/404]
+## 用该周未过期 token 访问（带 token 参数）
+  >> response: {"code":0,"data":{"week":{"iso_year":2026,"iso_week":39,"week_start":"2026-09-21"},"submitted_at":"2026-11-24T05:44:47+08:00","submitted_at_ms":1795470287578,"score":6,"max_score":12,"answers":[{"question_id":"L1-1","law":"L1","seq":1,"value":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","law":"L1","seq":2,"value":1,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"question_id":"L1-3","law":"L1","seq":3,"value":1,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"question_id":"L2-1","law":"L2","seq":1,"value":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"question_id":"L2-2","law":"L2","seq":2,"value":1,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"question_id":"L2-3"…(共 1479 字符)
+NOTE  带未过期 token 是否解锁 reflections：是（SPEC F2 允许"会话或该周未过期 token"，两种实现都可接受；实际=true

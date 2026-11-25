@@ -1,0 +1,159 @@
+## 步骤 1：GET /api/v1/fill/qa-w39（首次打开）
+  >> GET /api/v1/fill/qa-w39: {"code":0,"data":{"status":"open","week":{"iso_year":2026,"iso_week":39,"label":"2026-W39","week_start":"2026-09-21","week_end":"2026-09-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规…(共 1167 字符)
+PASS  首次打开写入 1 条 link_opened   [rows=1]
+## 步骤 2：同一 token 再打开一次（6 小时去重）
+  >> GET /api/v1/fill/qa-w39: {"code":0,"data":{"status":"open","week":{"iso_year":2026,"iso_week":39,"label":"2026-W39","week_start":"2026-09-21","week_end":"2026-09-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规…(共 1167 字符)
+PASS  6 小时内重复打开不重复记事件   [rows=1]
+## 步骤 3：提交成功
+  >> POST submit: {"code":0,"data":{"score":6,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":0,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  提交返回 code=0   [0]
+PASS  link_opened 恰好 1 条   [[{"id":2,"kind":"link_opened","week_id":2,"detail":"null"}]]
+PASS  form_submitted 恰好 1 条   [[{"id":3,"kind":"form_submitted","week_id":2,"detail":"score=6/12"}]]
+PASS  两者 week_id 相同且等于该周 → 可按周关联   [week_id=2/2 期望 2]
+PASS  时序 link_opened.id < form_submitted.id   [2<3]
+  >> events: [{"id":2,"kind":"link_opened","week_id":2,"detail":"null"},{"id":3,"kind":"form_submitted","week_id":2,"detail":"score=6/12"}]
+## 造数（fixture）：2026-09 四个 ISO 周 = W37(09-07) W38(09-14) W39(09-21，上一步已提交 6 分) W40(09-28)
+  >> POST submit qa-w37 score=9: {"code":0,"data":{"score":9,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+  >> POST submit qa-w38 score=6: {"code":0,"data":{"score":6,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":0,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+## 造数：2026-11 四个 ISO 周 = W45 W46(已提交 9 分) W47 W48，其余 3 周不提交
+  >> GET /api/v1/trends?range=all → monthly: [null,null,null,null,null,null,null,null,null,{"ym":"2026-09","avg_score":7,"count":3},null,{"ym":"2026-11","avg_score":9,"count":1}]
+PASS  AC-09 2026-09 提交次数 = 3   [{"ym":"2026-09","avg_score":7,"count":3}]
+FAIL  AC-09 2026-09 月均 = 9.0（(9+6+12)/3，已钉住的 fixture）   [7]
+PASS  AC-10 2026-11 提交次数 = 1（4 周只提交 1 周）   [{"ym":"2026-11","avg_score":9,"count":1}]
+PASS  AC-10 2026-11 月均 = 9.0（分母是提交周数，不是 4）   [9]
+NOTE  若分母用 4：2026-11 会是 2.25、2026-09 会是 6.75 → 上面的值直接排除该错法
+PASS  AC-10 已提交周 W46 有数据点   [{"iso_year":2026,"iso_week":46,"week_start":"2026-11-09","score":9,"max_score":12}]
+PASS  AC-10 未提交周 W45 为缺口(null)   []
+PASS  AC-10 未提交周 W47 为缺口(null)   []
+PASS  AC-09 W40(第 4 周)为缺口   []
+PASS  库内反算 2026-09 与接口一致   [{"c":3,"avg":7}]
+  >> POST submit qa-w01（2025-12-29 周一 = ISO 2026-W01）: {"code":0,"data":{"score":9,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  该周落库为 iso_year=2026 iso_week=1   [ok]
+PASS  weekly 里该周只出现 1 次（不重复计）   [[{"iso_year":2026,"iso_week":1,"week_start":"2025-12-29","score":9,"max_score":12}]]
+PASS  整周计入 12 月：monthly 2025-12 有该周   [{"ym":"2025-12","avg_score":9,"count":1}]
+PASS  不重复计入次年 1 月：monthly 2026-01 无该周   []
+PASS  submitted_weeks 只计 1 次（总数可对账）   [submitted=5]
+PASS  year 视图里 W01 只出现 1 次   [[{"iso_year":2026,"iso_week":1,"week_start":"2025-12-29","score":9,"max_score":12}]]
+  >> GET /api/v1/trends?range=all → monthly: [{"ym":"2025-12","avg_score":9,"count":1},null,null,null,null,null,null,null,null,{"ym":"2026-09","avg_score":7,"count":3},null,{"ym":"2026-11","avg_score":9,"count":1}]
+## 未授权（不带 Cookie）GET /api/v1/weeks/2026/39
+  >> response: {"code":0,"data":{"week":{"iso_year":2026,"iso_week":39,"week_start":"2026-09-21"},"submitted_at":"2026-11-24T05:44:47+08:00","submitted_at_ms":1795470287578,"score":6,"max_score":12,"answers":[{"question_id":"L1-1","law":"L1","seq":1,"value":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","law":"L1","seq":2,"value":1,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"question_id":"L1-3","law":"L1","seq":3,"value":1,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"question_id":"L2-1","law":"L2","seq":1,"value":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"question_id":"L2-2","law":"L2","seq":2,"value":1,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"question_id":"L2-3","law":"L2","seq":3,"value":1,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"question_id":"L3-1","law":"L3","seq":1,"value":0,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规模"},{"question_id":"L3-2","l…(共 1393 字符)
+PASS  answers 有 12 条且带数值 value   [12 条 / 111111000000]
+PASS  answers 带题干快照 text   [ok]
+PASS  reflections === null   [null]
+PASS  reflections_locked === true   [true]
+PASS  响应内不含 QAMARK（填空原文）   [clean]
+## 未授权 + 不存在的周 → 1009
+PASS  未提交/不存在的周返回 1009（不是 1002，也不是空对象）   [1009/404]
+## 用该周未过期 token 访问（带 token 参数）
+  >> response: {"code":0,"data":{"week":{"iso_year":2026,"iso_week":39,"week_start":"2026-09-21"},"submitted_at":"2026-11-24T05:44:47+08:00","submitted_at_ms":1795470287578,"score":6,"max_score":12,"answers":[{"question_id":"L1-1","law":"L1","seq":1,"value":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","law":"L1","seq":2,"value":1,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"question_id":"L1-3","law":"L1","seq":3,"value":1,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"question_id":"L2-1","law":"L2","seq":1,"value":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"question_id":"L2-2","law":"L2","seq":2,"value":1,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"question_id":"L2-3"…(共 1479 字符)
+NOTE  带未过期 token 是否解锁 reflections：是（SPEC F2 允许"会话或该周未过期 token"，两种实现都可接受；实际=true
+  >> POST /admin/password（首次设置，返回会话 cookie）: {"code":0,"data":{"ok":true,"first_time":true,"expires_at_ms":1796075087865},"message":""}
+PASS  后台会话可用（password_set=true）   [{"authenticated":true,"password_set":true}]
+## 停用前：W37 总分 9/12，answers 12 行，max_score_changes=[]
+  >> PATCH /admin/questions/L1-3 {enabled:0}: {"code":0,"data":{"item":{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了","enabled":0,"answered_count":0,"updated_at":"2026-11-24T05:44:47+08:00"}},"message":""}
+PASS  停用请求成功   [0]
+PASS  历史周总分不变（9/12）   [9/12]
+PASS  历史周 answers 仍 12 行（含已停用题）   [12]
+PASS  历史周题干原文逐字不变   [[{"question_id":"L1-1","value":1,"text_snapshot":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","value":1,"text_snapshot":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"}]]
+PASS  F2 历史周详情仍返回 12 条答案与题目快照   [12]
+PASS  停用题在历史详情里仍有原题干   [ok]
+  >> GET /api/v1/fill/qa-w50 → questions/max_score: {"n":11,"max_score":11}
+PASS  停用后新链接题目数 = 11   [11]
+PASS  停用后新链接 max_score = 11   [11]
+  >> POST submit qa-w50 全对: {"code":0,"data":{"score":11,"max_score":11,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":3,"max":3}]},"message":""}
+PASS  新提交满分 = 11   [11]
+PASS  新提交得分 11/11   [11]
+  >> GET /trends?range=all → max_score_changes: []
+FAIL  max_score_changes 恰好 1 条   [[]]
+FAIL  该条 = {week_start:2026-12-07, from:12, to:11}   []
+PASS  历史周 weekly[].max_score 仍为 12   [样本 5 周]
+PASS  scale_max 恒为题库总量 12（不随停用变）   [12]
+  >> PATCH /admin/settings {smtp_pass:"***9f3a"} → 响应: {"code":0,"data":{"send_weekday":1,"send_time":"08:00","timezone":"Asia/Shanghai","recipients":"","from_name":"Weekly Review","smtp_host":"smtp.163.com","smtp_port":465,"smtp_secure":"ssl","smtp_user":"qa@example.com","reminder_enabled":1,"reminder_weekday":3,"reminder_time":"20:00","link_ttl_days":7,"session_version":1,"auth_fail_count":0,"auth_lock_until":0,"backup_last_at":0,"backup_last_ok":0,"base_url":"http://127.0.0.1:35220","smtp_pass_set":true,"smtp_pass_masked":"••••••9f3a","password_set":true,"smtp_configured":true,"readonly_env":{"port":35220,"data_dir":"C:\\Users\\ikun\\AppData\\Local\\Temp\\wr-qa-RgH8RD","log_level":"debug","base_url":"http://127.0.0.1:35220"},"effects":{"send_weekday":"instant","send_time":"instant","timezone":"instant","recipients":"instant","from_name":"instant","smtp_host":"instant","smtp_port":"instant","smtp_secure":"instant","smtp_user":"instant","re…(共 1125 字符)
+PASS  PATCH 成功   [0]
+PASS  PATCH 响应不含明文   [clean]
+PASS  smtp_pass_set = true   [true]
+PASS  smtp_pass_masked 只露末 4 位   [••••••9f3a]
+  >> GET /admin/settings → smtp_pass_*: {"set":true,"masked":"••••••9f3a"}
+PASS  GET 响应不含明文   [clean]
+PASS  GET 响应无 smtp_pass 字段（只有 masked/set）   [send_weekday,send_time,timezone,recipients,from_name,smtp_host,smtp_port,smtp_secure,smtp_user,reminder_enabled,reminder_weekday,reminder_time,link_ttl_days,session_version,auth_fail_count,auth_lock_until,backup_last_at,backup_last_ok,base_url,smtp_pass_set,smtp_pass_masked,password_set,smtp_configured,readonly_env,effects]
+PASS  admin_password_hash 不返回   [clean]
+PASS  web/ 下 18 个静态文件不含明文   [clean]
+PASS  实例日志不含明文（36 行）   [clean]
+NOTE  库内 settings.smtp_pass 为明文存储（长度 19）—— SPEC 只要求"不出现在响应/DOM/日志"，明文落库属已知取舍；若有磁盘加密要求需另立条目
+PASS  把 SMTP 改成必然失败的地址（127.0.0.1:1）成功   [0]
+## POST /api/v1/admin/mail/test（会真连一次 SMTP，预计 1-10 秒）
+  >> response: {"code":1012,"data":{"ok":false,"smtp_code":"ESOCKET","smtp_message":"connect ECONNREFUSED 127.0.0.1:1","to":"qa@example.com"},"message":"邮件发送失败"}
+PASS  返回 1012/HTTP 502   [1012/502]
+PASS  透出原始 smtp_code（非空、非通用文案）   [{"ok":false,"smtp_code":"ESOCKET","smtp_message":"connect ECONNREFUSED 127.0.0.1:1","to":"qa@example.com"}]
+PASS  其他设置未丢失（smtp_host 仍是刚设的值）   [127.0.0.1]
+## 造数：W51 的 token 过期时间设为 2026-11-21T05:44:47.976+08:00（已过）
+  >> GET /api/v1/fill/qa-expired: {"code":1006,"data":{"status":"expired","expired_at":"2026-11-21T05:44:47+08:00","expired_at_ms":1795211087976},"message":"这条链接已过期"}
+PASS  HTTP 410 + code 1006   [410/1006]
+PASS  带 expired_at 日期   ["2026-11-21T05:44:47+08:00"]
+PASS  不泄露分数（无 score 字段）   [status,expired_at,expired_at_ms]
+PASS  不泄露旧答案（无 answers、无题干）   [status,expired_at,expired_at_ms]
+  >> POST /api/v1/fill/qa-expired/submit: {"code":1006,"data":{"status":"expired","expired_at":"2026-11-21T05:44:47+08:00","expired_at_ms":1795211087976},"message":"这条链接已过期"}
+PASS  过期 token 提交被拒（1006）   [1006]
+PASS  events 未记 form_submitted   [0]
+PASS  该周未被写入分数   [{"submitted_at":null,"score":null}]
+  >> 首次提交: {"code":0,"data":{"score":9,"max_score":11,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":1,"max":3}]},"message":""}
+  >> GET /fill/qa-w52（已提交态）: {"code":0,"data":{"status":"submitted","week":{"iso_year":2026,"iso_week":52,"label":"2026-W52","week_start":"2026-12-21","week_end":"2026-12-27"},"questions":[{"id":"L1-1","law":"L1","seq":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"id":"L1-2","law":"L1","seq":2,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"id":"L2-1","law":"L2","seq":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"id":"L2-2","law":"L2","seq":2,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"id":"L2-3","law":"L2","seq":3,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"id":"L3-1","law":"L3","seq":1,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规模"},{"id":"L3-2","law":"L3","seq":2,"text":"本周我提前把要用的东西准备好了（衣服拿出来、文件下载好、工具摆桌上）"},{"id":"L3-3","law":"L3","seq":3,"text":"本周我关掉或移开了一个会打断我的东西（消息通知、短视频、走到就有人聊天的位置）"},{"id":"L4-1","law":"L4","seq":1,"text":"本周做完之后，我做了记录或打了勾"},{"id":"L4-2","law":"L4","seq":2,"text":"本周做完一件…(共 1326 字符)
+PASS  status = submitted   [submitted]
+PASS  带 submitted.at/score/max_score/laws   [["at","at_ms","score","max_score","laws"]]
+PASS  响应不含填空原文   [clean]
+PASS  响应不含任何答案值（无 "value" 字段）   [clean]
+PASS  响应不含 answers 数组   [status,week,questions,max_score,expires_at,expires_at_ms,submitted]
+FAIL  首次提交后 answers 行数 = 12   [11]
+  >> 未带 confirm_overwrite 再提交: {"code":1008,"data":null,"message":"本周已填写，是否覆盖"}
+PASS  未带 confirm_overwrite → 1008/409   [1008/409]
+  >> 带 confirm_overwrite 覆盖提交: {"code":0,"data":{"score":6,"max_score":11,"submitted_at":"2026-11-24T05:44:48+08:00","overwritten":true,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":1,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  覆盖成功且 overwritten=true   [0/true]
+PASS  同周只留 1 条 weeks 记录   [1]
+FAIL  answers 不重复累积（仍 12 行）   [11]
+PASS  answers 无重复 question_id   [[]]
+PASS  updated_at 变化   [1795470287996 → 1795470288014]
+PASS  score 为本次提交值 6   [6]
+PASS  version 递增（审计覆盖次数）   [2 → 3]
+PASS  reflections 被覆盖为本次值   [QAMARK-06B-F1]
+FAIL  幂等：同内容再覆盖一次，answers 仍 12 行   [11]
+  >> 并发提交两条响应 code: [0,0]
+PASS  并发提交：同周仍只 1 条 weeks   [1]
+FAIL  并发提交：answers 仍 12 行   [11]
+PASS  并发提交：reflections 只有 1 行且为其中一次的值   [{"f1":"QAMARK-RACE-B-1"}]
+  >> 提交 1 条答案（题库 11 题）: {"code":1007,"data":{"expected":["L1-1","L1-2","L2-1","L2-2","L2-3","L3-1","L3-2","L3-3","L4-1","L4-2","L4-3"]},"message":"题库已变更，请刷新后重填"}
+PASS  题库不一致 → 1007 且带 expected   [1007]
+  >> value=2 提交: {"code":1001,"data":{"field":"answers.L1-1","reason":"不能大于 1"},"message":"参数不对：answers.L1-1"}
+PASS  value 越界 → 1001   [1001]
+PASS  f1=301 字符 → 1001   [1001]
+PASS  非 JSON body → 1013/415   [1013/415]
+FAIL  跨源写请求 → 1010/403   [1007/409]
+PASS  无会话读设置 → 1002/401   [1002/401]
+PASS  伪造会话 → 1002/401   [1002/401]
+PASS  不存在的 token → 1005/404   [1005/404]
+  >> export.csv 里 2026-W50 行（前 300 字符）: 
+FAIL  CSV 首字符为 UTF-8 BOM   [0x77]
+FAIL  f1="=1+1" 被前置单引号   [MISSING]
+FAIL  f2="+44..." 被前置单引号   [MISSING]
+FAIL  f3="@SUM(1)" 被前置单引号   [MISSING]
+  >> 提交含 <script> 的 f1: {"code":0,"data":{"score":11,"max_score":11,"submitted_at":"2026-11-24T05:44:48+08:00","overwritten":true,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"m
+FAIL  接口原样返回文本（转义责任在渲染层，JSON 不得执行）   [locked=true 时不可见]
+PASS  CSP 存在且无 unsafe-inline   [default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; c]
+PASS  Cache-Control: no-store   [no-store]
+## 连续 5 次错误密码
+  第 1 次: code=1003 status=401 data={"remaining_attempts":4}
+  第 2 次: code=1003 status=401 data={"remaining_attempts":3}
+  第 3 次: code=1003 status=401 data={"remaining_attempts":2}
+  第 4 次: code=1003 status=401 data={"remaining_attempts":1}
+  第 5 次: code=1004 status=429 data={"locked_until_ms":1795471188784}
+PASS  前 4 次返回 1003 且 remaining_attempts 递减   [[[1003,4],[1003,3],[1003,2],[1003,1]]]
+  >> 第 6 次用正确密码登录: {"code":1004,"data":{"locked_until_ms":1795471188784},"message":"错误次数过多，请 15 分钟后再试"}
+PASS  第 6 次（正确密码）返回 1004/429   [1004/429]
+PASS  带 locked_until_ms   [{"locked_until_ms":1795471188784}]
+PASS  auth_fail_count 已达 5   [5]
+PASS  auth_lock_until 约等于 now+15 分钟（±2 分钟）   [2026-11-23T21:59:48.784Z vs 期望约 2026-11-23T21:59:48.946Z]
+PASS  锁定期内正确密码仍进不去   [1004]
+
+断言失败数: 13
+
+==== 结果 ====
+FAIL 13 条断言未通过

@@ -1,0 +1,12 @@
+# AC-07 第四步：同内容再覆盖一次，验证幂等（不得新增第二条周记录/第二轮 12 条 answers）
+
+{"code":0,"data":{"score":11,"max_score":12,"submitted_at":"2026-11-24T05:35:28+08:00","overwritten":true,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":2,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":3,"max":3}]},"message":""}
+
+[
+  {
+    "weeks_rows": 1,
+    "answers_rows": 12,
+    "version": 4,
+    "updated_local": "2026-11-24 05:35:28"
+  }
+]

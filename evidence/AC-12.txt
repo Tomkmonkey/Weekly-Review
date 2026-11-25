@@ -1,0 +1,15 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-12
+
+  >> POST submit qa-w01（2025-12-29 周一 = ISO 2026-W01）: {"code":0,"data":{"score":9,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+PASS  该周落库为 iso_year=2026 iso_week=1   [ok]
+PASS  weekly 里该周只出现 1 次（不重复计）   [[{"iso_year":2026,"iso_week":1,"week_start":"2025-12-29","score":9,"max_score":12}]]
+PASS  整周计入 12 月：monthly 2025-12 有该周   [{"ym":"2025-12","avg_score":9,"count":1}]
+PASS  不重复计入次年 1 月：monthly 2026-01 无该周   []
+PASS  submitted_weeks 只计 1 次（总数可对账）   [submitted=5]
+PASS  year 视图里 W01 只出现 1 次   [[{"iso_year":2026,"iso_week":1,"week_start":"2025-12-29","score":9,"max_score":12}]]
+  >> GET /api/v1/trends?range=all → monthly: [{"ym":"2025-12","avg_score":9,"count":1},null,null,null,null,null,null,null,null,{"ym":"2026-09","avg_score":7,"count":3},null,{"ym":"2026-11","avg_score":9,"count":1}]

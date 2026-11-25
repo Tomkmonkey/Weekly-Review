@@ -1,0 +1,177 @@
+/* pages.css — 三页专用版式。令牌全部来自 base.css，本文件不写字面色值。 */
+/* ══════════════ 页面 1：填写页 ══════════════ */
+/* 标题区：顶部到标题 48（桌面）/ 32（移动） */
+.page-head{padding-top:var(--sp-2xl)}
+@media (max-width:767px){.page-head{padding-top:var(--sp-xl)}}
+/* 顶部条左：周号 17/500；右：日期区间 13 等宽 */
+.weekbar-in{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-base);height:56px}
+.weekbar-week{font-size:var(--fs-body);font-weight:500;line-height:var(--lh-body);color:var(--ink)}
+.weekbar-range{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.range-short{display:none}
+@media (max-width:479px){.range-full{display:none} .range-short{display:inline}}
+/* 四定律分组：组标题行 40 高，组内不画线 */
+.form-body{margin-top:var(--sp-2xl)}
+.qgroup + .qgroup{margin-top:var(--sp-40);padding-top:var(--sp-40); border-top:1px solid var(--line)}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-md); height:40px}
+.group-name{font-size:var(--fs-block);font-weight:500;line-height:var(--lh-block);color:var(--ink)}
+.group-count{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+/* 判断题行：题干列 + 控件列，基线对齐；行间无分隔线 */
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto; align-items:baseline;gap:var(--sp-lg); padding-block:var(--sp-base);min-height:64px}
+.qlabel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-md);align-items:baseline;min-width:0}
+.qid{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.qtext{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink); max-width:var(--measure-read);text-wrap:pretty}
+.optgroup{display:flex;gap:var(--sp-md);position:relative}
+.opt{position:relative; display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-xs); width:64px;height:40px; font-size:var(--fs-body-sm);font-weight:500;line-height:1;color:var(--ink); background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--r-sm); transition:background-color var(--motion-state) var(--ease),border-color var(--motion-state) var(--ease),color var(--motion-state) var(--ease)}
+/* 点击热区补到 44×44，不改视觉尺寸 */
+.opt::after{content:"";position:absolute;inset:-4px}
+.opt:hover{background:var(--accent-weak);border-color:var(--line-strong-hover)}
+.opt[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt[aria-checked="true"]:hover{background:var(--ink);border-color:var(--ink)}
+.opt[aria-checked="true"] .ico{color:var(--bg)}
+.opt .ico{display:none}
+.opt[aria-checked="true"] .ico{display:block}
+@media (max-width:767px){.qrow{grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--sp-md)} .qlabel{grid-template-columns:minmax(0,1fr)}.qid{margin-bottom:var(--sp-xs)} .opt{flex:1;width:auto;height:44px}}
+/* 判断题 → 填空：分区线 + 72 */
+.write-zone{margin-top:var(--sp-3xl);padding-top:var(--sp-3xl);border-top:1px solid var(--line)}
+.zone-title{font-size:var(--fs-section);font-weight:500;line-height:var(--lh-section);color:var(--ink)}
+.zone-desc{margin-top:var(--sp-md);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.write-fields{margin-top:var(--sp-xl);display:grid;gap:var(--sp-xl)}
+@media (max-width:767px){.write-fields{gap:var(--sp-lg)}}
+@media (max-width:767px){.textarea{min-height:112px}}
+/* 提交区 */
+.submit-zone{margin-top:var(--sp-2xl);padding-top:var(--sp-xl); border-top:1px solid var(--line);max-width:var(--measure-form)}
+.submit-row{display:flex;align-items:center;gap:var(--sp-base);flex-wrap:wrap}
+.submit-hint{font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.page-foot{height:var(--sp-4xl)}
+/* 提交成功：整页替换 */
+.confirm{padding-top:var(--sp-2xl);padding-bottom:var(--sp-4xl);max-width:var(--measure-form)}
+.confirm-score-label{font-size:var(--fs-section);font-weight:500;line-height:var(--lh-section);color:var(--ink)}
+.score-line{margin-top:var(--sp-base);font-size:var(--fs-display);font-weight:500;line-height:var(--lh-display);color:var(--ink)}
+.score-total{color:var(--muted)}
+.law-totals{margin-top:var(--sp-xl);max-width:240px}
+.law-total{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-md); height:var(--sp-xl)}
+.law-total-name{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
+.law-total-num{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
+.confirm-time{margin-top:var(--sp-xl);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.confirm-links{margin-top:var(--sp-base);display:flex;gap:var(--sp-lg);flex-wrap:wrap}
+/* 状态块（过期 / 已填写 / 题库空 / 出错）*/
+.state{padding-top:var(--sp-2xl);padding-bottom:var(--sp-4xl);max-width:var(--measure-read)}
+.state-title{font-size:var(--fs-lead);line-height:var(--lh-lead);color:var(--ink)}
+.state-text{margin-top:var(--sp-base);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--muted)}
+.state-actions{margin-top:var(--sp-xl);display:flex;align-items:center;gap:var(--sp-base);flex-wrap:wrap}
+.state-meta{margin-top:var(--sp-sm);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.loading{padding-top:var(--sp-3xl);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+/* ══════════════ 页面 2：趋势页 ══════════════ */
+/* <768：区间选择换到标题下一行，左对齐 x0（DESIGN §4.3） */
+@media (max-width:767px){.title-row{flex-direction:column;align-items:flex-start;gap:var(--sp-sm)}}
+.section{margin-top:var(--sp-36);padding-top:var(--sp-36);border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-base)}
+.section-title{font-size:var(--fs-section);font-weight:500;line-height:var(--lh-section);color:var(--ink)}
+.section-fact{font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.section-body{margin-top:var(--sp-xl)}
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-hit{cursor:pointer}
+.chart-hit:hover + .chart-dot,.chart-hit:focus-visible + .chart-dot{r:4}
+.chart-note{margin-top:var(--sp-base);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.annotation{margin-top:var(--sp-sm);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+/* 折线点的键盘可达：点本身由 <g> 内的透明命中矩形承载 */
+.chart-point{fill:var(--accent);stroke:var(--bg);stroke-width:var(--chart-dot-ring)}
+.chart-line{fill:none;stroke:var(--accent);stroke-width:var(--chart-line);stroke-linejoin:round;stroke-linecap:round}
+.chart-base{stroke:var(--line-strong);stroke-width:1}
+.chart-grid{stroke:var(--line);stroke-width:1}
+.chart-axis{fill:var(--muted);font-family:var(--font-mono);font-size:var(--fs-small)}
+.chart-bar{fill:var(--accent)}
+/* 单条记录卡片 */
+.week-card{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:var(--sp-lg);max-width:var(--measure-read)}
+.week-card-week{font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.week-card-score{margin-top:var(--sp-sm);font-size:var(--fs-title);font-weight:500;line-height:var(--lh-title);color:var(--ink)}
+.week-card-note{margin-top:var(--sp-sm);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--muted)}
+/* 四定律：桌面 4 行 × 56，移动折成两行 */
+.law-row{display:grid;grid-template-columns:160px minmax(0,1fr) auto 120px; align-items:center;gap:var(--sp-base);height:56px}
+.law-name{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
+.law-track{position:relative;height:4px;border-radius:var(--r-none)}
+.law-track::before{content:"";position:absolute;left:0;right:0;top:1px;height:1px;background:var(--line)}
+/* 四定律条与柱状图同用 --accent：3px 细条，视觉权重压在主图之下 */
+.law-fill{position:absolute;left:0;top:0;height:3px;background:var(--accent);border-radius:var(--r-none)}
+.law-pct{display:flex;align-items:baseline;justify-content:flex-end;gap:var(--sp-xs); font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);white-space:nowrap}
+.law-pct-weak{font-weight:500}
+.law-weak{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);font-weight:400}
+.law-count{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);text-align:right;white-space:nowrap}
+@media (max-width:767px){.law-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name pct" "track track" "count count"; gap:var(--sp-sm);height:auto;padding-block:var(--sp-md)} .law-name{grid-area:name}.law-pct{grid-area:pct} .law-track{grid-area:track}.law-count{grid-area:count;text-align:left}}
+/* 移动端十二个月：改成行内横条列表 */
+.bar-list-row{display:grid;grid-template-columns:48px minmax(0,1fr) 56px 64px; align-items:center;gap:var(--sp-md);height:40px}
+.bar-list-month{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.bar-list-track{position:relative;height:8px;border-radius:var(--r-none);background:var(--accent-weak)}
+.bar-list-fill{position:absolute;left:0;top:0;height:8px;background:var(--accent);border-radius:var(--r-none)}
+.bar-list-avg{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--ink);text-align:right}
+.bar-list-count{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);text-align:right}
+/* 页脚 */
+.trends-foot{margin-top:var(--sp-3xl);padding-top:var(--sp-xl);border-top:1px solid var(--line); display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-lg);flex-wrap:wrap; padding-bottom:var(--sp-4xl)}
+.foot-notes{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);max-width:var(--measure-read)}
+.foot-notes p + p{margin-top:var(--sp-xs)}
+/* 周详情的只读弹层内容 */
+.week-answers{display:grid;gap:var(--sp-md);margin-top:var(--sp-base)}
+.week-answer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-md);align-items:baseline}
+.week-answer-id{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.week-answer-text{font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--ink)}
+.week-answer-val{font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--ink)}
+.week-reflect{margin-top:var(--sp-md)}
+.week-reflect-label{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.week-reflect-text{margin-top:var(--sp-xs);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet-scroll{max-height:min(70vh,560px);overflow:auto;margin-top:var(--sp-base)}
+@media (max-width:767px){.sheet{width:100%;max-width:100%;margin:0; border-radius:var(--r-lg) var(--r-lg) var(--r-none) var(--r-none); border-bottom:0; position:fixed;inset:auto 0 0 0;max-height:80vh} .sheet-in{padding:var(--sp-base) var(--sp-base) var(--sp-2xl)}.sheet-grip{width:40px;height:5px;margin:var(--sp-sm) auto 0; background:var(--line);border-radius:var(--r-round)}}
+/* ══════════════ 页面 3：后台 ══════════════ */
+.statusbar{border-top:1px solid var(--line);border-bottom:1px solid var(--line); margin-top:var(--sp-2xl)}
+.statusbar-in{display:flex;align-items:center;gap:var(--sp-md); min-height:48px;padding-block:var(--sp-sm); font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--ink)}
+.statusbar.is-danger{background:var(--danger-bg)}
+.statusbar.is-danger .statusbar-in{color:var(--danger-text)}
+.statusbar.is-danger .ico{color:var(--danger-text)}
+.statusbar.is-warning{background:var(--warning-bg)}
+.statusbar.is-warning .statusbar-in{color:var(--warning-text)}
+.statusbar.is-warning .ico{color:var(--warning-text)}
+.admin-group{margin-top:var(--sp-3xl);padding-top:var(--sp-36);border-top:1px solid var(--line)}
+.admin-group:first-of-type{margin-top:var(--sp-2xl);border-top:0;padding-top:0}
+.group-desc{margin-top:var(--sp-md);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+/* 设置行三列：标签 200 / 控件 ≤400 / 生效方式 88 */
+.srow{display:grid;grid-template-columns:200px minmax(0,400px) 88px;align-items:center;gap:var(--sp-lg);padding-block:var(--sp-base);min-height:64px}
+.srow:first-of-type{margin-top:var(--sp-lg)}
+.srow-label{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
+.srow-ctrl{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-md);min-width:0}
+.srow-ctrl .input,.srow-ctrl .select{width:100%}
+.srow-value{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);overflow-wrap:anywhere}
+.srow-effect{display:inline-flex;align-items:center;gap:var(--sp-xs);justify-self:end; font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.srow-effect .ico{color:var(--muted)}
+.row-note{margin-top:var(--sp-xs);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.row-note.is-error{color:var(--danger-text)}
+.saved-mark{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--success-text);white-space:nowrap}
+.row-inline{display:flex;align-items:center;gap:var(--sp-md);min-width:0;flex:1}
+/* 第一行：标签 + 生效方式；第二行：控件整行（DESIGN §4.4 移动端规则） */
+@media (max-width:767px){.srow{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--sp-sm)} .srow-label{grid-row:1;grid-column:1}.srow-effect{grid-row:1;grid-column:2;justify-self:end;align-self:start} .srow-ctrl{grid-row:2;grid-column:1 / -1}}
+/* 题库行：题号 56 + 题干 + switch + 启用 */
+.qedit{display:grid;grid-template-columns:auto minmax(0,560px) auto auto;align-items:center;gap:var(--sp-base);padding-block:var(--sp-base);min-height:72px}
+.qedit-idwrap{display:flex;align-items:baseline;gap:var(--sp-sm);min-width:56px}
+.qedit-id{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.qedit-tag{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.qedit-label{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
+.qedit.is-off .input{color:var(--muted)}
+/* 第一行：题号 + 开关；第二行：题干输入整行（DESIGN §4.4 移动端规则） */
+@media (max-width:767px){.qedit{grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-sm)} .qedit-idwrap{grid-row:1;grid-column:1}.qedit-switch{grid-row:1;grid-column:2;justify-self:end} .qedit-ctrl{grid-row:2;grid-column:1 / -1}.qedit-label{display:none}}
+/* 危险区：距离 112 + 通栏线 + 收窄到 360 */
+.danger-zone{margin-top:var(--sp-4xl);padding-top:var(--sp-36);border-top:1px solid var(--line);max-width:360px}
+.danger-fields{margin-top:var(--sp-lg);display:grid;gap:var(--sp-lg)}
+.danger-actions{margin-top:var(--sp-lg)}
+/* 发信日志 */
+.log-list{margin-top:var(--sp-base)}
+.log-row{display:grid;grid-template-columns:180px 88px minmax(0,1fr); gap:var(--sp-base);padding-block:var(--sp-sm); font-size:var(--fs-small);line-height:var(--lh-small)}
+.log-time{color:var(--muted)}
+.log-kind{color:var(--ink)}
+.log-result{color:var(--ink);overflow-wrap:anywhere}
+.log-result.is-fail{color:var(--danger-text)}
+/* <768：时间与类型一行，结果换到下一行全宽（320px 下三列会挤出 9px） */
+@media (max-width:767px){.log-row{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--sp-xs)} .log-time{grid-row:1;grid-column:1}.log-kind{grid-row:1;grid-column:2;justify-self:end} .log-result{grid-row:2;grid-column:1 / -1}}
+/* 登录 / 首次设置密码：单列 360 */
+.auth{max-width:360px;padding-top:var(--sp-2xl);padding-bottom:var(--sp-4xl)}
+.auth-desc{margin-top:var(--sp-xl);font-size:var(--fs-body-sm);line-height:var(--lh-body-sm);color:var(--muted)}
+.auth-fields{margin-top:var(--sp-base);display:grid;gap:var(--sp-base)}
+.auth-action{margin-top:var(--sp-base)}

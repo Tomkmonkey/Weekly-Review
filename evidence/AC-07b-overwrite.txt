@@ -1,0 +1,18 @@
+# AC-07 第二步：带 confirm_overwrite:true 覆盖提交（期望 score 11，overwritten:true）
+# body: {"answers":[{"id":"L1-1","value":1},{"id":"L1-2","value":1},{"id":"L1-3","value":1},{"id":"L2-1","value":1},{"id":"L2-2","value":0},{"id":"L2-3","value":1},{"id":"L3-1","value":1},{"id":"L3-2","value":1},{"id":"L3-3","value":1},{"id":"L4-1","value":1},{"id":"L4-2","value":1},{"id":"L4-3","value":1}],"reflections":{"f1":"QAMARK7731B-F1","f2":"QAMARK7731B-F2","f3":"QAMARK7731B-F3","f4":"QAMARK7731B-F4"},"confirm_overwrite":true}
+
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+X-Robots-Tag: noindex, nofollow
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 253
+ETag: W/"fd-gzVoZRNJ0VL2jRKw0hLsryWpfQQ"
+Date: Mon, 23 Nov 2026 21:35:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"code":0,"data":{"score":11,"max_score":12,"submitted_at":"2026-11-24T05:35:10+08:00","overwritten":true,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":2,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":3,"max":3}]},"message":""}

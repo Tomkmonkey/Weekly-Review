@@ -1,0 +1,22 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-09/10
+
+## 造数（fixture）：2026-09 四个 ISO 周 = W37(09-07) W38(09-14) W39(09-21，上一步已提交 6 分) W40(09-28)
+  >> POST submit qa-w37 score=9: {"code":0,"data":{"score":9,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+  >> POST submit qa-w38 score=6: {"code":0,"data":{"score":6,"max_score":12,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":3,"max":3},{"law":"L2","score":3,"max":3},{"law":"L3","score":0,"max":3},{"law":"L4","score":0,"max":3}]},"message":""}
+## 造数：2026-11 四个 ISO 周 = W45 W46(已提交 9 分) W47 W48，其余 3 周不提交
+  >> GET /api/v1/trends?range=all → monthly: [null,null,null,null,null,null,null,null,null,{"ym":"2026-09","avg_score":7,"count":3},null,{"ym":"2026-11","avg_score":9,"count":1}]
+PASS  AC-09 2026-09 提交次数 = 3   [{"ym":"2026-09","avg_score":7,"count":3}]
+FAIL  AC-09 2026-09 月均 = 9.0（(9+6+12)/3，已钉住的 fixture）   [7]
+PASS  AC-10 2026-11 提交次数 = 1（4 周只提交 1 周）   [{"ym":"2026-11","avg_score":9,"count":1}]
+PASS  AC-10 2026-11 月均 = 9.0（分母是提交周数，不是 4）   [9]
+NOTE  若分母用 4：2026-11 会是 2.25、2026-09 会是 6.75 → 上面的值直接排除该错法
+PASS  AC-10 已提交周 W46 有数据点   [{"iso_year":2026,"iso_week":46,"week_start":"2026-11-09","score":9,"max_score":12}]
+PASS  AC-10 未提交周 W45 为缺口(null)   []
+PASS  AC-10 未提交周 W47 为缺口(null)   []
+PASS  AC-09 W40(第 4 周)为缺口   []
+PASS  库内反算 2026-09 与接口一致   [{"c":3,"avg":7}]

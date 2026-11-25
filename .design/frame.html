@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#fff}
+iframe{position:absolute;left:0;top:0;border:0;display:block}
+</style></head><body>
+<script>
+// 用 iframe 造出真正的窄视口：headless Chrome 的 --window-size 有最小宽度钳制（实测约 526），
+// 直接用它截 375 会让媒体查询按 526 求值，九档容器规则就验不对。iframe 的媒体查询按自身宽度算。
+const q = new URLSearchParams(location.search);
+const w = Number(q.get('w') || 375), h = Number(q.get('h') || 3000);
+const src = q.get('src') || '/fill.html';
+const f = document.createElement('iframe');
+f.width = w; f.height = h; f.src = src;
+document.body.appendChild(f);
+</script></body></html>

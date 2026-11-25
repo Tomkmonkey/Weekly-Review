@@ -1,0 +1,33 @@
+# AC-07 第三步：覆盖后直接查库（只读连接 data-dev/app.db）
+# cmd: node evidence/tools/q.mjs ...
+
+## 该周行数 / answers 行数 / reflections 行数 / version / updated_at
+[
+  {
+    "iso_year": 2026,
+    "iso_week": 48,
+    "weeks_rows_for_W48": 1,
+    "version": 3,
+    "score": 11,
+    "max_score": 12,
+    "submitted_local": "2026-11-24 05:35:10",
+    "updated_local": "2026-11-24 05:35:10",
+    "answers_rows": 12,
+    "distinct_q": 12,
+    "reflections_rows": 1
+  }
+]
+
+## answers 是否重复累积（question_id 计数应为 1）
+[]
+(上面空数组 = 无重复)
+
+## reflections 是否为本轮覆盖值（f1..f4 应为 QAMARK7731B-*，不是 QAMARK7731-*）
+[
+  {
+    "f1": "QAMARK7731B-F1",
+    "f2": "QAMARK7731B-F2",
+    "f3": "QAMARK7731B-F3",
+    "f4": "QAMARK7731B-F4"
+  }
+]

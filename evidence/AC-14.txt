@@ -1,0 +1,13 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-14
+
+PASS  把 SMTP 改成必然失败的地址（127.0.0.1:1）成功   [0]
+## POST /api/v1/admin/mail/test（会真连一次 SMTP，预计 1-10 秒）
+  >> response: {"code":1012,"data":{"ok":false,"smtp_code":"ESOCKET","smtp_message":"connect ECONNREFUSED 127.0.0.1:1","to":"qa@example.com"},"message":"邮件发送失败"}
+PASS  返回 1012/HTTP 502   [1012/502]
+PASS  透出原始 smtp_code（非空、非通用文案）   [{"ok":false,"smtp_code":"ESOCKET","smtp_message":"connect ECONNREFUSED 127.0.0.1:1","to":"qa@example.com"}]
+PASS  其他设置未丢失（smtp_host 仍是刚设的值）   [127.0.0.1]

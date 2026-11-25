@@ -1,0 +1,440 @@
+{
+  "meta": {
+    "project": "周会系统 Weekly Review",
+    "version": "1.0.0",
+    "date": "2026-11-23",
+    "source": "DESIGN.md §1-§3（YAML 与散文为准，本文件是机器可读镜像）",
+    "note": "手写 CSS 变量在 base.css 的 :root，不引构建期转换工具（无构建工具）",
+    "register": "product / Operate",
+    "pure_white": "页面底色只有 #ffffff 一种；分区靠 1px 线与 72/112 留白"
+  },
+  "color": {
+    "core": {
+      "bg": "#ffffff",
+      "surface": "#ffffff",
+      "ink": "#16181a",
+      "muted": "#5f6469",
+      "ink-disabled": "#8f9499",
+      "line": "#e4e5e4",
+      "line-strong": "#8b9195",
+      "accent": "#3d566b",
+      "on-accent": "#ffffff",
+      "accent-weak": "#f3f5f6",
+      "accent-hover": "#324a5c",
+      "accent-active": "#2b414f",
+      "line-hover": "#6b7175",
+      "focus": "#3d566b"
+    },
+    "semantic": {
+      "info": {
+        "fg": "#1a5fb4",
+        "bg": "#edf2f9",
+        "text": "#0d4794"
+      },
+      "warning": {
+        "fg": "#8a5a00",
+        "bg": "#f6f2eb",
+        "text": "#6f4900"
+      },
+      "danger": {
+        "fg": "#c32d28",
+        "bg": "#faeeee",
+        "text": "#a3201c"
+      },
+      "success": {
+        "fg": "#1f6f4a",
+        "bg": "#edf3f1",
+        "text": "#155738"
+      }
+    },
+    "usage_limits": {
+      "accent_per_screen": 2,
+      "semantic_bg_per_page": 1,
+      "rules": "强调色每屏最多 2 处（主按钮 + 当前区间/趋势线）；语义浅底每页最多 1 处"
+    },
+    "contrast": [
+      {
+        "fg": "ink",
+        "bg": "bg",
+        "ratio": 17.8,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "muted",
+        "bg": "bg",
+        "ratio": 5.98,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "on-accent",
+        "bg": "accent",
+        "ratio": 7.66,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "ratio": 7.66,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "ink",
+        "bg": "accent-weak",
+        "ratio": 16.28,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "muted",
+        "bg": "accent-weak",
+        "ratio": 5.47,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "info-text",
+        "bg": "info-bg",
+        "ratio": 7.96,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "warning-text",
+        "bg": "warning-bg",
+        "ratio": 7.16,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "danger-text",
+        "bg": "danger-bg",
+        "ratio": 6.66,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "success-text",
+        "bg": "success-bg",
+        "ratio": 7.62,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "danger",
+        "bg": "bg",
+        "ratio": 5.64,
+        "min": 4.5,
+        "status": "pass"
+      },
+      {
+        "fg": "line-strong",
+        "bg": "bg",
+        "ratio": 3.19,
+        "min": 3.0,
+        "status": "pass"
+      },
+      {
+        "fg": "focus",
+        "bg": "bg",
+        "ratio": 7.66,
+        "min": 3.0,
+        "status": "pass"
+      },
+      {
+        "fg": "ink-disabled",
+        "bg": "bg",
+        "ratio": 3.06,
+        "min": 3.0,
+        "status": "waived"
+      }
+    ]
+  },
+  "typography": {
+    "scale": {
+      "small": {
+        "fontSize": 13,
+        "lineHeight": 1.5,
+        "weight": [
+          400
+        ],
+        "usage": "题号、生效方式、字数计数、轴标签、页脚规则"
+      },
+      "body-sm": {
+        "fontSize": 15,
+        "lineHeight": 1.6,
+        "weight": [
+          400,
+          500
+        ],
+        "usage": "按钮文字(500)、顶部条右端事实、月柱下方提交次数"
+      },
+      "body": {
+        "fontSize": 17,
+        "lineHeight": 1.7,
+        "weight": [
+          400
+        ],
+        "usage": "题干、填空正文、段落、表格内容"
+      },
+      "lead": {
+        "fontSize": 22,
+        "lineHeight": 1.5,
+        "weight": [
+          400
+        ],
+        "usage": "空态主句、确认语（不与 block 同屏）"
+      },
+      "block": {
+        "fontSize": 26,
+        "lineHeight": 1.4,
+        "weight": [
+          500
+        ],
+        "usage": "四定律组名、后台组内小节名"
+      },
+      "section": {
+        "fontSize": 34,
+        "lineHeight": 1.32,
+        "weight": [
+          500
+        ],
+        "usage": "段标题、后台四组、本周小结、本周得分"
+      },
+      "title": {
+        "fontSize": 46,
+        "lineHeight": 1.32,
+        "weight": [
+          500
+        ],
+        "usage": "每页唯一页面标题"
+      },
+      "display": {
+        "fontSize": 61,
+        "lineHeight": 1.32,
+        "weight": [
+          500
+        ],
+        "usage": "确认页总分数字（等宽渲染）"
+      }
+    },
+    "rules": {
+      "max_sizes": 8,
+      "forbidden_sizes": [
+        18,
+        19,
+        21
+      ],
+      "letterSpacing": 0,
+      "cjk_note": "中文标题行高 1.32、正文 1.7、字距 0；无任何负字距",
+      "weight_cap": 500,
+      "title_to_body_ratio": 2.71,
+      "tabular_nums": "required on body — 缺失会让数字列左右摇晃"
+    },
+    "families": {
+      "sans": "\"PingFang SC\",\"Hiragino Sans GB\",\"HarmonyOS Sans SC\",\"Microsoft YaHei\",\"Source Han Sans SC\",\"Noto Sans SC\",system-ui,-apple-system,sans-serif",
+      "mono": "\"SFMono-Regular\",\"SF Mono\",\"Menlo\",\"Consolas\",\"Liberation Mono\",monospace",
+      "webfont": false,
+      "mono_scope": "仅周号、分数、百分比、轴刻度、日志时间"
+    }
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "base": 16,
+    "lg": 24,
+    "xl": 32,
+    "2xl": 48,
+    "3xl": 72,
+    "4xl": 112,
+    "rules": {
+      "forbidden": [
+        5,
+        7,
+        10,
+        13,
+        15,
+        20,
+        22,
+        30,
+        40
+      ],
+      "section_rhythm": "区块间 72 与 112 交替；页面底 112"
+    }
+  },
+  "radius": {
+    "none": 0,
+    "sm": 2,
+    "md": 4,
+    "lg": 8,
+    "roles": {
+      "line_chart": "0",
+      "bar": "0",
+      "input": 2,
+      "button": 2,
+      "option_button": 2,
+      "toast": 4,
+      "overlay": 8,
+      "card": "不存在（全站无卡片容器）"
+    },
+    "max": 8
+  },
+  "motion": {
+    "duration": {
+      "state": 150,
+      "overlay": 200,
+      "replace": 280
+    },
+    "easing": "cubic-bezier(.2,.7,.3,1)",
+    "reduced_motion": "none",
+    "budget": 4
+  },
+  "layout": {
+    "container": {
+      "lt480": {
+        "width": "100%",
+        "paddingInline": 16
+      },
+      "480_767": {
+        "width": "100%",
+        "paddingInline": 24
+      },
+      "768_1439": {
+        "maxWidth": 1040,
+        "paddingInline": 32
+      },
+      "gte1280": {
+        "maxWidth": 1040,
+        "paddingInline": 40,
+        "note": "1280 只放大内边距，内容列宽固定，保证 760/640 换行位置在 1024-1439 全区间稳定"
+      },
+      "gte1440": {
+        "maxWidth": 1200,
+        "paddingInline": 48
+      }
+    },
+    "measures": {
+      "form": 760,
+      "read": 640
+    },
+    "breakpoints": [
+      480,
+      768,
+      1280,
+      1440
+    ],
+    "title_rule": "移动端 title 档不降级（中文标题均 ≤4 字，46px 装得下）"
+  },
+  "chart": {
+    "lineWidth": 2,
+    "dotR": 3,
+    "dotActiveR": 4,
+    "dotRing": 2,
+    "heightDesktop": 240,
+    "heightMobile": 200,
+    "yTicks": [
+      0,
+      6,
+      12
+    ],
+    "maxScale": "Number(data.scale_max) || 12 —— 唯一来源，F1 顶层整数（= COUNT(*) FROM questions，含已停用）",
+    "grid": {
+      "horizontal": 3,
+      "vertical": 0
+    },
+    "xLabels": 4,
+    "missingWeek": "断线：连续周分段、每段一条 path；不插值、不补 0、不虚线",
+    "lawBar": {
+      "track": 1,
+      "fill": 6,
+      "radius": 0
+    },
+    "geometry": "viewBox 按容器实测像素；x(i)=padLeft+i*plotW/11；y(v)=8+(1-v/maxScale)*(H-16)",
+    "maxScaleBan": "不许再套 Math.max(12, ...)：给尺子装弹簧，在「区间含满分 11 的周」时会算出错误上限，把 12 分的点顶出轴外"
+  },
+  "icon": {
+    "source": "web/assets/icons.js（内联 SVG，几何拷自 RemixIcon，MIT 见 web/assets/icons.LICENSE）",
+    "keys": [
+      "check",
+      "close",
+      "error-warning",
+      "chevron-down",
+      "restart",
+      "dot"
+    ],
+    "banned_aliases": [
+      "cross"
+    ],
+    "sizes": [
+      16,
+      20
+    ],
+    "style": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 1.5,
+      "strokeLinecap": "round",
+      "exception": "dot 若启用：fill='currentColor'、无描边（实心点=状态；线描=动作）"
+    },
+    "note": "6 个全部导出，每个有唯一消费者：check=判断选中 / close=弹层关闭 / error-warning=错误·状态条·Toast·失败常驻行 / chevron-down=两个下拉与查看更多 / restart=需重启 / dot=满分变更图注行首。失败行用三角不用圆点：中性变化用点，出错用三角",
+    "two_things": {
+      "not_the_same": true,
+      "dot_icon": "icons.js 的 SVG 16px，用在满分变更图注的行首",
+      "full_score_marker": "CSS 画的 4px 点或空心 <circle>，钉在坐标轴上那一周的时刻",
+      "why": "共用 dot 一个词会被实现成同一个东西；一个是时间轴上的位置，一个是一句话前面的符号"
+    },
+    "exported": [
+      "check",
+      "close",
+      "error-warning",
+      "chevron-down",
+      "restart",
+      "dot"
+    ],
+    "gate": "子集检查：导出的 key 不得超出 allowlist。allowlist 是许可清单，不是库存清单"
+  },
+  "z": {
+    "order": [
+      "base",
+      "dropdown",
+      "backdrop",
+      "overlay",
+      "toast",
+      "skip"
+    ],
+    "invariant": "toast 必须高于 overlay（两个真实场景：后台弹层里保存失败、趋势页弹层里点重新填写失败，Toast 在下层会被遮罩吃掉）",
+    "ban": "不许出现 999 / 9999；不许在组件里就地写数字",
+    "values": "七档：0/10/20/30/40/60/70，同时定义在 tokens.css 的 :root 与 DESIGN.md §3，两处同值",
+    "example": {
+      "base": 0,
+      "header": 10,
+      "dropdown": 20,
+      "backdrop": 30,
+      "overlay": 40,
+      "toast": 60,
+      "skip": 70
+    }
+  },
+  "state_classes": {
+    "names": [
+      "is-answered",
+      "is-unanswered",
+      "is-error",
+      "is-disabled",
+      "is-current",
+      "is-open",
+      "is-loading",
+      "has-change"
+    ],
+    "rule": "CSP 禁内联 style；状态差异只加删 class，JS 不写 style"
+  },
+  "focus": {
+    "css": "outline:2px solid var(--focus); outline-offset:2px",
+    "banned": "box-shadow 焦点环（overflow:hidden 会被裁掉）"
+  }
+}

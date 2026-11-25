@@ -1,0 +1,50 @@
+# F2 分级授权（无会话）：GET /api/v1/weeks/2026/47
+# 实例: localhost:3103（代码同源 + data-dev 22:30 干净快照副本；3101 于 05:35:57 起无监听，见给 team-lead 的通报）
+# date: 2026-11-23T22:38:05+01:00
+# cmd: curl -sS -i http://localhost:3103/api/v1/weeks/2026/47
+
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+X-Robots-Tag: noindex, nofollow
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 2169
+ETag: W/"879-b93mP8L1WyL4q7iUuuIXqmKa7yA"
+Date: Mon, 23 Nov 2026 21:38:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"code":0,"data":{"week":{"iso_year":2026,"iso_week":47,"week_start":"2026-11-16"},"submitted_at":"2026-11-16T16:12:00+08:00","submitted_at_ms":1794816720000,"score":9,"max_score":12,"answers":[{"question_id":"L1-1","law":"L1","seq":1,"value":1,"text":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","law":"L1","seq":2,"value":1,"text":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"},{"question_id":"L1-3","law":"L1","seq":3,"value":1,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了"},{"question_id":"L2-1","law":"L2","seq":1,"value":1,"text":"本周我把这件事和一件我喜欢的事绑在一起（比如做完才能听那个播客 / 喝那杯咖啡）"},{"question_id":"L2-2","law":"L2","seq":2,"value":1,"text":"本周我跟至少一个人说过我在做这件事（当面、群里、朋友圈都算）"},{"question_id":"L2-3","law":"L2","seq":3,"value":1,"text":"本周开始前，我做过一个固定的小动作（泡茶、戴耳机、清桌面）作为「要开始了」的信号"},{"question_id":"L3-1","law":"L3","seq":1,"value":0,"text":"本周我做过一次「两分钟版本」——把这件事缩到两分钟内就能开始的规模"},{"question_id":"L3-2","law":"L3","seq":2,"value":0,"text":"本周我提前把要用的东西准备好了（衣服拿出来、文件下载好、工具摆桌上）"},{"question_id":"L3-3","law":"L3","seq":3,"value":0,"text":"本周我关掉或移开了一个会打断我的东西（消息通知、短视频、走到就有人聊天的位置）"},{"question_id":"L4-1","law":"L4","seq":1,"value":1,"text":"本周做完之后，我做了记录或打了勾"},{"question_id":"L4-2","law":"L4","seq":2,"value":1,"text":"本周做完一件难的事之后，我给了自己一个当场就能感觉到的小回报（不是「月底再说」）"},{"question_id":"L4-3","law":"L4","seq":3,"value":1,"text":"本周我有一次没做到，但第二天就恢复了"}],"reflections":null,"reflections_locked":true},"message":""}
+
+# cmd: curl -sS -i http://localhost:3103/api/v1/weeks/2026/48  (快照里 W48 未提交 → 期望 1009)
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+X-Robots-Tag: noindex, nofollow
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 53
+ETag: W/"35-OTseBzFKrQ2cZqckmH5ZDmHndM0"
+Date: Mon, 23 Nov 2026 21:38:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"code":1009,"data":null,"message":"记录不存在"}
+
+# cmd: curl -sS -i http://localhost:3103/api/v1/weeks/2026/99  (不存在 → 期望 1009)
+{"code":1001,"data":{"field":"isoWeek","reason":"不能大于 53"},"message":"参数不对：isoWeek"}PASS  answers 12 条   [12]
+PASS  每条都有数值 value(0/1)   [111111000111]
+PASS  answers 带题干快照 text   [ok]
+PASS  answers 带 law/seq   [ok]
+PASS  reflections === null   [null]
+PASS  reflections_locked === true   [true]
+PASS  响应不含 f1..f4 值   [clean]
+PASS  score/max_score 与库一致   [9/12]
+
+W48(未提交) 响应: {"code":1009,"data":null,"message":"记录不存在"}
+W99(不存在) 响应: {"code":1001,"data":{"field":"isoWeek","reason":"不能大于 53"},"message":"参数不对：isoWeek"}

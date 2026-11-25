@@ -1,0 +1,28 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-13
+
+  >> POST /admin/password（首次设置，返回会话 cookie）: {"code":0,"data":{"ok":true,"first_time":true,"expires_at_ms":1796075087865},"message":""}
+PASS  后台会话可用（password_set=true）   [{"authenticated":true,"password_set":true}]
+## 停用前：W37 总分 9/12，answers 12 行，max_score_changes=[]
+  >> PATCH /admin/questions/L1-3 {enabled:0}: {"code":0,"data":{"item":{"id":"L1-3","law":"L1","seq":3,"text":"本周我工作/练习的位置上，只摆了当下要做的东西，其他都收走了","enabled":0,"answered_count":0,"updated_at":"2026-11-24T05:44:47+08:00"}},"message":""}
+PASS  停用请求成功   [0]
+PASS  历史周总分不变（9/12）   [9/12]
+PASS  历史周 answers 仍 12 行（含已停用题）   [12]
+PASS  历史周题干原文逐字不变   [[{"question_id":"L1-1","value":1,"text_snapshot":"本周我把想养成的那件事，写在了每天都会看到的地方（便签、日历、待办清单）"},{"question_id":"L1-2","value":1,"text_snapshot":"本周这件事有固定的时间和地点（比如「每天 7 点在客厅」），而不是「有空就做」"}]]
+PASS  F2 历史周详情仍返回 12 条答案与题目快照   [12]
+PASS  停用题在历史详情里仍有原题干   [ok]
+  >> GET /api/v1/fill/qa-w50 → questions/max_score: {"n":11,"max_score":11}
+PASS  停用后新链接题目数 = 11   [11]
+PASS  停用后新链接 max_score = 11   [11]
+  >> POST submit qa-w50 全对: {"code":0,"data":{"score":11,"max_score":11,"submitted_at":"2026-11-24T05:44:47+08:00","overwritten":false,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"max":3},{"law":"L4","score":3,"max":3}]},"message":""}
+PASS  新提交满分 = 11   [11]
+PASS  新提交得分 11/11   [11]
+  >> GET /trends?range=all → max_score_changes: []
+FAIL  max_score_changes 恰好 1 条   [[]]
+FAIL  该条 = {week_start:2026-12-07, from:12, to:11}   []
+PASS  历史周 weekly[].max_score 仍为 12   [样本 5 周]
+PASS  scale_max 恒为题库总量 12（不随停用变）   [12]

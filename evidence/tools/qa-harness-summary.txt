@@ -1,0 +1,5 @@
+run at 2026-11-23T21:44:47.518Z
+port 35220
+DATA_DIR C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+failures 13
+groups AC-19, AC-09/10, AC-12, F2, AC-13, AC-15, AC-14, AC-08, AC-06/07, EXTRA, AC-17, SUMMARY

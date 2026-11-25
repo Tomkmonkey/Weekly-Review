@@ -1,0 +1,30 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+EXTRA
+
+  >> 并发提交两条响应 code: [0,0]
+PASS  并发提交：同周仍只 1 条 weeks   [1]
+FAIL  并发提交：answers 仍 12 行   [11]
+PASS  并发提交：reflections 只有 1 行且为其中一次的值   [{"f1":"QAMARK-RACE-B-1"}]
+  >> 提交 1 条答案（题库 11 题）: {"code":1007,"data":{"expected":["L1-1","L1-2","L2-1","L2-2","L2-3","L3-1","L3-2","L3-3","L4-1","L4-2","L4-3"]},"message":"题库已变更，请刷新后重填"}
+PASS  题库不一致 → 1007 且带 expected   [1007]
+  >> value=2 提交: {"code":1001,"data":{"field":"answers.L1-1","reason":"不能大于 1"},"message":"参数不对：answers.L1-1"}
+PASS  value 越界 → 1001   [1001]
+PASS  f1=301 字符 → 1001   [1001]
+PASS  非 JSON body → 1013/415   [1013/415]
+FAIL  跨源写请求 → 1010/403   [1007/409]
+PASS  无会话读设置 → 1002/401   [1002/401]
+PASS  伪造会话 → 1002/401   [1002/401]
+PASS  不存在的 token → 1005/404   [1005/404]
+  >> export.csv 里 2026-W50 行（前 300 字符）: 
+FAIL  CSV 首字符为 UTF-8 BOM   [0x77]
+FAIL  f1="=1+1" 被前置单引号   [MISSING]
+FAIL  f2="+44..." 被前置单引号   [MISSING]
+FAIL  f3="@SUM(1)" 被前置单引号   [MISSING]
+  >> 提交含 <script> 的 f1: {"code":0,"data":{"score":11,"max_score":11,"submitted_at":"2026-11-24T05:44:48+08:00","overwritten":true,"laws":[{"law":"L1","score":2,"max":2},{"law":"L2","score":3,"max":3},{"law":"L3","score":3,"m
+FAIL  接口原样返回文本（转义责任在渲染层，JSON 不得执行）   [locked=true 时不可见]
+PASS  CSP 存在且无 unsafe-inline   [default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; c]
+PASS  Cache-Control: no-store   [no-store]

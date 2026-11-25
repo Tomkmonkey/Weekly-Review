@@ -1,0 +1,19 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-15
+
+  >> PATCH /admin/settings {smtp_pass:"***9f3a"} → 响应: {"code":0,"data":{"send_weekday":1,"send_time":"08:00","timezone":"Asia/Shanghai","recipients":"","from_name":"Weekly Review","smtp_host":"smtp.163.com","smtp_port":465,"smtp_secure":"ssl","smtp_user":"qa@example.com","reminder_enabled":1,"reminder_weekday":3,"reminder_time":"20:00","link_ttl_days":7,"session_version":1,"auth_fail_count":0,"auth_lock_until":0,"backup_last_at":0,"backup_last_ok":0,"base_url":"http://127.0.0.1:35220","smtp_pass_set":true,"smtp_pass_masked":"••••••9f3a","password_set":true,"smtp_configured":true,"readonly_env":{"port":35220,"data_dir":"C:\\Users\\ikun\\AppData\\Local\\Temp\\wr-qa-RgH8RD","log_level":"debug","base_url":"http://127.0.0.1:35220"},"effects":{"send_weekday":"instant","send_time":"instant","timezone":"instant","recipients":"instant","from_name":"instant","smtp_host":"instant","smtp_port":"instant","smtp_secure":"instant","smtp_user":"instant","re…(共 1125 字符)
+PASS  PATCH 成功   [0]
+PASS  PATCH 响应不含明文   [clean]
+PASS  smtp_pass_set = true   [true]
+PASS  smtp_pass_masked 只露末 4 位   [••••••9f3a]
+  >> GET /admin/settings → smtp_pass_*: {"set":true,"masked":"••••••9f3a"}
+PASS  GET 响应不含明文   [clean]
+PASS  GET 响应无 smtp_pass 字段（只有 masked/set）   [send_weekday,send_time,timezone,recipients,from_name,smtp_host,smtp_port,smtp_secure,smtp_user,reminder_enabled,reminder_weekday,reminder_time,link_ttl_days,session_version,auth_fail_count,auth_lock_until,backup_last_at,backup_last_ok,base_url,smtp_pass_set,smtp_pass_masked,password_set,smtp_configured,readonly_env,effects]
+PASS  admin_password_hash 不返回   [clean]
+PASS  web/ 下 18 个静态文件不含明文   [clean]
+PASS  实例日志不含明文（36 行）   [clean]
+NOTE  库内 settings.smtp_pass 为明文存储（长度 19）—— SPEC 只要求"不出现在响应/DOM/日志"，明文落库属已知取舍；若有磁盘加密要求需另立条目

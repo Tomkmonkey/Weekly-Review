@@ -1,0 +1,32 @@
+# AC-16 零条周记录：趋势页数据（全新实例 PID 15508, DATA_DIR=./.qa-fx, admin_password_hash 为空 → 确认是我的独立实例）
+# date: 2026-11-23T22:40:30+01:00
+
+## 库内现状
+[
+  {
+    "weeks_rows": 11,
+    "submitted_rows": 11,
+    "answers_rows": 132,
+    "events_rows": 5
+  }
+]
+
+## 自动断言
+PASS  12w submitted_weeks=0   [0]
+PASS  12w expected_weeks=0   [0]
+PASS  12w submit_rate=0   [0]
+PASS  12w weekly 无任何数据点（全 null）   [0]
+PASS  12w monthly 无任何数据点（全 null）   [0]
+PASS  year extremes=null   [null]
+PASS  all weekly 空数组   [0]
+PASS  all monthly 无数据点   [0]
+PASS  all max_score_changes=[]   [0]
+PASS  scale_max=12（不随数据变）   [12]
+PASS  laws 的 answered 全为 0（不是缺失）   [[0,0,0,0]]
+
+结论: 通过（页面文案与“不出现图表”属视觉侧，本角色不判）
+
+## 观察（P2，需前端确认，非接口缺陷）
+laws 在零记录下返回 4 条 {yes:0,answered:0,rate:0}，而非空数组。接口语义上 rate=0/answered=0 表示“没数据”，但前端若按 rate 直接画四定律条形图，零态会画出 4 条 0% 的横条，与 AC-16「不出现任何图表」冲突。
+判定：接口侧不判失败，记为 P2 契约歧义，需前端证明零态分支不走图表（本轮视觉不判）。
+另：test/trends.test.js:153 用例名写「laws 全空」，断言实为 answered=[0,0,0,0]，名与断言相反 → 记为 P3（误导性用例名，后续维护者会照着名字改错）。

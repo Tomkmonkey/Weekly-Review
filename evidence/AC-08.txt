@@ -1,0 +1,17 @@
+# 环境: self-spawned 实例 http://127.0.0.1:35220  DATA_DIR=C:\Users\ikun\AppData\Local\Temp\wr-qa-RgH8RD
+# 起法: PORT=35220 DATA_DIR=<tmp> BASE_URL=http://127.0.0.1:35220 node server/index.js
+# 时间: 2026-11-23T21:44:47.518Z
+# 复现: node evidence/tools/qa-acceptance.mjs
+
+AC-08
+
+## 造数：W51 的 token 过期时间设为 2026-11-21T05:44:47.976+08:00（已过）
+  >> GET /api/v1/fill/qa-expired: {"code":1006,"data":{"status":"expired","expired_at":"2026-11-21T05:44:47+08:00","expired_at_ms":1795211087976},"message":"这条链接已过期"}
+PASS  HTTP 410 + code 1006   [410/1006]
+PASS  带 expired_at 日期   ["2026-11-21T05:44:47+08:00"]
+PASS  不泄露分数（无 score 字段）   [status,expired_at,expired_at_ms]
+PASS  不泄露旧答案（无 answers、无题干）   [status,expired_at,expired_at_ms]
+  >> POST /api/v1/fill/qa-expired/submit: {"code":1006,"data":{"status":"expired","expired_at":"2026-11-21T05:44:47+08:00","expired_at_ms":1795211087976},"message":"这条链接已过期"}
+PASS  过期 token 提交被拒（1006）   [1006]
+PASS  events 未记 form_submitted   [0]
+PASS  该周未被写入分数   [{"submitted_at":null,"score":null}]

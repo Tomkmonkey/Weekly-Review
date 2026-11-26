@@ -9,6 +9,49 @@
 
 ---
 
+## Docker 一键部署（推荐）
+
+不需要在宿主机装 Node。前提：Docker Engine 24+ 与 Compose v2（`docker compose version` 能输出版本）。
+
+```bash
+cp .env.example .env
+# 改 .env 里的 BASE_URL（必须是真实域名，http(s):// 开头）与 COOKIE_SECURE
+docker compose up -d --build
+curl -s http://127.0.0.1:3000/api/v1/health   # 期望 {"code":0,...}
+```
+
+首次启动会自动创建 `./data`（数据库、备份、会话密钥都在里面），并把属主改成容器内的 `node`（uid 1000）。`docker compose down` 只停容器，不删数据。
+
+### HTTPS 入口
+
+应用只绑定 `127.0.0.1:3000`，不直接对公网开放。**必须**在外面加 HTTPS 反代，二选一：
+
+- 用宿主机的 Caddy/nginx 指向 `127.0.0.1:3000`，配置同第六节。
+- 用镜像自带的 Caddy：在 `.env` 里加一行 `DOMAIN=review.example.com`（域名需已解析到本机，80/443 对公网开放），然后运行：
+
+```bash
+docker compose --profile https up -d --build
+```
+
+证书存在 `caddy-data` 卷里，自动续期。
+
+### 数据与运维
+
+- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `3000`）。这两个和 `DOMAIN` 都是 Docker 专用变量，裸机部署忽略。
+- 第一次使用：打开 `/admin` 设后台密码并填 SMTP，流程同第二节。
+- 数据库、备份都在宿主机 `./data`。备份落在 `./data/backup/`，宿主机直接可见。命令要带 `--user node`（`docker compose exec` 默认是 root，root 写的备份文件属主会不对）：
+
+```bash
+docker compose exec --user node app npm run backup
+```
+
+- 恢复：先 `docker compose stop app`，按第三节替换 `data/app.db`、删掉 `app.db-wal` / `app.db-shm`，再 `docker compose start app`。容器启动时会自动把 `./data` 的属主修正为 uid 1000。
+- 更新代码：`git pull && docker compose up -d --build`。
+- 看日志：`docker compose logs -f app`。
+- 镜像基于 `node:22-alpine`，better-sqlite3 用 musl 预编译，构建不需要 gcc/python。`.env` 不会被打进镜像（`.dockerignore` 已排除），只在容器启动时注入。
+
+---
+
 ## 一、部署六步（Linux VPS）
 
 ### 1. 装 Node 22

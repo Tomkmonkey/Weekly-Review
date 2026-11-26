@@ -1,0 +1,74 @@
+# 一键部署：docker compose up -d --build
+# 默认只把应用绑到 127.0.0.1:3000，公网入口交给宿主机的 Caddy/nginx。
+# 需要自带 HTTPS 时：在 .env 里加 DOMAIN，然后
+#   docker compose --profile https up -d --build
+name: weekly-review
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: .
+    image: weekly-review:latest
+    restart: unless-stopped
+    init: true
+    ports:
+      # 只绑回环，避免绕过 HTTPS 直接访问 3000（填写链接的 token 在 URL 里）。
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /data
+      BASE_URL: ${BASE_URL:?请在 .env 里填写 BASE_URL，例如 https://review.example.com}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    volumes:
+      # 默认 ./data；想换宿主目录就在 .env 里设 DATA_DIR_HOST。
+      - ${DATA_DIR_HOST:-./data}:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    # 忘记设 DOMAIN 时给一句人话，而不是让 Caddy 抛 Caddyfile 解析错误。
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -z "$$DOMAIN" ]; then
+          echo "DOMAIN 未设置：在 .env 里加 DOMAIN=你的域名（例如 review.example.com）" >&2
+          exit 1
+        fi
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *default-logging
+
+volumes:
+  caddy-data:
+  caddy-config:

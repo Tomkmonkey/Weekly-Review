@@ -1,0 +1,17 @@
+# 构建上下文里不需要、也不该有的东西。
+# .env 里有 163 授权码和会话密钥，绝不进镜像；运行时由 compose 注入。
+.git
+node_modules
+data
+data-dev
+.env
+.env.*
+web/build.json
+evidence
+.design
+test
+.qa-*
+*.log
+*.tmp
+*.bak
+.DS_Store

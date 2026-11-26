@@ -2,9 +2,9 @@
 #   docker compose up -d --build
 FROM node:22-alpine
 
-# 容器内固定监听 3000、数据固定写 /data；宿主侧由 compose 覆盖。
+# 容器内固定监听 1366、数据固定写 /data；宿主侧由 compose 覆盖。
 ENV NODE_ENV=production \
-    PORT=3000 \
+    PORT=1366 \
     DATA_DIR=/data
 
 WORKDIR /app
@@ -38,7 +38,7 @@ RUN npm run build
 USER root
 COPY --chmod=0755 deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-EXPOSE 3000
+EXPOSE 1366
 
 # 入口脚本以 root 启动，只为了修正 bind mount 数据目录的属主；
 # 随后用 su-exec 降权到 node 再运行应用。

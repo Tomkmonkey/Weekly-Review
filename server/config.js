@@ -42,7 +42,7 @@ export function loadConfig(env = process.env) {
   }
   const baseUrl = baseUrlRaw.replace(/\/+$/, '')
 
-  const portRaw = env.PORT ?? '3000'
+  const portRaw = env.PORT ?? '1366'
   const port = Number(portRaw)
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`PORT 必须是 1-65535 的整数，当前为 ${JSON.stringify(portRaw)}`)

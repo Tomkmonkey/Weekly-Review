@@ -17,16 +17,16 @@
 cp .env.example .env
 # 改 .env 里的 BASE_URL（必须是真实域名，http(s):// 开头）与 COOKIE_SECURE
 docker compose up -d --build
-curl -s http://127.0.0.1:3000/api/v1/health   # 期望 {"code":0,...}
+curl -s http://127.0.0.1:1366/api/v1/health   # 期望 {"code":0,...}
 ```
 
 首次启动会自动创建 `./data`（数据库、备份、会话密钥都在里面），并把属主改成容器内的 `node`（uid 1000）。`docker compose down` 只停容器，不删数据。
 
 ### HTTPS 入口
 
-应用只绑定 `127.0.0.1:3000`，不直接对公网开放。**必须**在外面加 HTTPS 反代，二选一：
+应用只绑定 `127.0.0.1:1366`，不直接对公网开放。**必须**在外面加 HTTPS 反代，二选一：
 
-- 用宿主机的 Caddy/nginx 指向 `127.0.0.1:3000`，配置同第六节。
+- 用宿主机的 Caddy/nginx 指向 `127.0.0.1:1366`，配置同第六节。
 - 用镜像自带的 Caddy：在 `.env` 里加一行 `DOMAIN=review.example.com`（域名需已解析到本机，80/443 对公网开放），然后运行：
 
 ```bash
@@ -37,7 +37,7 @@ docker compose --profile https up -d --build
 
 ### 数据与运维
 
-- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `3000`）。这两个和 `DOMAIN` 都是 Docker 专用变量，裸机部署忽略。
+- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `1366`）。这两个和 `DOMAIN` 都是 Docker 专用变量，裸机部署忽略。
 - 第一次使用：打开 `/admin` 设后台密码并填 SMTP，流程同第二节。
 - 数据库、备份都在宿主机 `./data`。备份落在 `./data/backup/`，宿主机直接可见。命令要带 `--user node`（`docker compose exec` 默认是 root，root 写的备份文件属主会不对）：
 
@@ -145,7 +145,7 @@ grep ExecStart /etc/systemd/system/weekly-review.service   # 核对一眼，见�
 sudo systemctl daemon-reload
 sudo systemctl enable --now weekly-review
 systemctl status weekly-review
-curl -s localhost:3000/api/v1/health    # 期望 {"code":0,"data":{"ok":true,"db":"ok",...}}
+curl -s localhost:1366/api/v1/health    # 期望 {"code":0,"data":{"ok":true,"db":"ok",...}}
 ```
 
 三个会让这一步失败的坑，按出现频率排：
@@ -164,7 +164,7 @@ curl -s localhost:3000/api/v1/health    # 期望 {"code":0,"data":{"ok":true,"db
 
 1. **域名已经解析到这台机器**：`ping 你的域名` 必须返回本机公网 IP。DNS 还没生效时 Caddy 会一直重试签发证书，浏览器看到的是超时或证书错误。
 2. **80 与 443 端口对公网开放**：`sudo ufw allow 80,443/tcp`；有云安全组的，在控制台放行同样两个端口。Caddy 签发证书要用 80 做 HTTP 校验。
-3. **3000 端口不要对公网开放**：程序监听 `0.0.0.0:3000`，直连 3000 会绕过 HTTPS，填写链接里的 token 明文过网。`sudo ufw deny 3000`，或安全组里只放行 80/443。
+3. **1366 端口不要对公网开放**：程序监听 `0.0.0.0:1366`，直连 1366 会绕过 HTTPS，填写链接里的 token 明文过网。`sudo ufw deny 1366`，或安全组里只放行 80/443。
 
 推荐方式（写进 Caddyfile，开机自启、证书自动续期）：
 
@@ -177,7 +177,7 @@ sudo nano /etc/caddy/Caddyfile
 
 ```
 你的域名 {
-    reverse_proxy 127.0.0.1:3000
+    reverse_proxy 127.0.0.1:1366
 }
 ```
 
@@ -192,7 +192,7 @@ curl -s https://你的域名/api/v1/health              # 期望 {"code":0,...}
 
 ```bash
 sudo systemctl stop caddy          # 必须先停，否则 80/443 被占，报 address already in use
-sudo caddy reverse-proxy --from 你的域名 --to 127.0.0.1:3000
+sudo caddy reverse-proxy --from 你的域名 --to 127.0.0.1:1366
 # Ctrl-C 就断，重启机器也不会自己起来。验证完记得 systemctl start caddy
 ```
 
@@ -203,7 +203,7 @@ server {
     listen 443 ssl;
     server_name 你的域名;
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:1366;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
@@ -254,7 +254,7 @@ sudo rm -f data/app.db-wal data/app.db-shm      # 关键：残留 WAL 会与恢�
 sudo cp data/backup/app-20261120.db data/app.db
 sudo chown weekly:weekly data/app.db
 sudo systemctl start weekly-review
-curl -s localhost:3000/api/v1/health
+curl -s localhost:1366/api/v1/health
 ```
 
 恢复后验证三步：后台能登录 → 趋势页能看到历史记录 → 发一封测试邮件。
@@ -310,7 +310,7 @@ MaxRetentionSec=30day
 ## 五、本地开发
 
 ```bash
-cp .env.example .env      # BASE_URL=http://localhost:3000, COOKIE_SECURE=false
+cp .env.example .env      # BASE_URL=http://localhost:1366, COOKIE_SECURE=false
 npm ci
 npm run build             # 五项静态自检，不打包
 npm test                  # node --test：iso-week / clock / scoring / trends / submit

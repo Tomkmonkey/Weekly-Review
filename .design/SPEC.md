@@ -15,7 +15,7 @@
 | Node ABI | 127 | `process.versions.modules` |
 | 用户规模 | 1 人。无账号体系、无多人、无分享入口 | D1 |
 | 发信 | 163 个人邮箱，`smtp.163.com:465` SSL，客户端授权码 | D4 |
-| 反向代理 | 用户自备（建议 Caddy 自动 HTTPS），本进程只监听 127.0.0.1 或 0.0.0.0:3000 | 本文 §9.1 |
+| 反向代理 | 用户自备（建议 Caddy 自动 HTTPS），本进程只监听 127.0.0.1 或 0.0.0.0:1366 | 本文 §9.1 |
 
 ---
 
@@ -546,7 +546,7 @@ CREATE INDEX IF NOT EXISTS idx_mail_log_created ON mail_log(created_at DESC);
     "smtp_configured": true,
     "reminder_enabled": 1, "reminder_weekday": 3, "reminder_time": "20:00",
     "link_ttl_days": 7,
-    "readonly_env": { "port": 3000, "data_dir": "/opt/weekly-review/data",
+    "readonly_env": { "port": 1366, "data_dir": "/opt/weekly-review/data",
                       "log_level": "info", "base_url": "https://review.example.com" },
     "effects": { "send_time": "instant", "timezone": "instant", "port": "restart" }
   }
@@ -1253,7 +1253,7 @@ app.use(errorHandler)                  // 最后：AppError → 信封；未知 
 ### 9.1 环境变量（`.env.example`）
 
 ```bash
-PORT=3000
+PORT=1366
 DATA_DIR=./data
 BASE_URL=https://review.example.com     # 必填。邮件链接靠它拼。缺失启动即退出
 NODE_ENV=production
@@ -1337,7 +1337,7 @@ rm -f data/app.db-wal data/app.db-shm          # 关键：残留 WAL 会与恢�
 cp data/backup/app-20261120.db data/app.db
 chown weekly:weekly data/app.db
 systemctl start weekly-review
-curl -s localhost:3000/api/v1/health          # 期望 {"code":0,"data":{"ok":true,...}}
+curl -s localhost:1366/api/v1/health          # 期望 {"code":0,"data":{"ok":true,...}}
 ```
 
 恢复后验证（README 给一句）：后台登录 → 趋势页能看到记录 → 发一封测试邮件。
@@ -1357,7 +1357,7 @@ curl -s localhost:3000/api/v1/health          # 期望 {"code":0,"data":{"ok":tr
 
 ```bash
 # Caddy：一行拿到自动证书
-sudo caddy reverse-proxy --from review.example.com --to 127.0.0.1:3000
+sudo caddy reverse-proxy --from review.example.com --to 127.0.0.1:1366
 ```
 
 必须同时满足：`COOKIE_SECURE=true`（或 `auto` + `trust proxy`）、`BASE_URL` 用 `https://`、`X-Forwarded-Proto` 透传（Caddy/nginx 默认）。
@@ -1558,12 +1558,12 @@ export function getAll() {
 ```bash
 git clone <repo> && cd weekly-review
 cp .env.example .env
-# 编辑 .env：BASE_URL=http://localhost:3000（本地先不套 HTTPS）
+# 编辑 .env：BASE_URL=http://localhost:1366（本地先不套 HTTPS）
 npm ci && npm run build && npm start
 ```
 
 浏览器依次：
-1. 打开 `http://localhost:3000/admin` → 显示"首次设置密码" → 设 12 位密码 → 进入设置页
+1. 打开 `http://localhost:1366/admin` → 显示"首次设置密码" → 设 12 位密码 → 进入设置页
 2. 填 SMTP 五项（163 授权码）+ 收件人 = 自己 → 保存 → 授权码显示 `••••••1234`
 3. 点"发送测试邮件" → 收件箱收到（**进垃圾箱则记录，属于 R1**）
 4. 点"立即发送本周邮件" → 收到含 `/f/<43位token>` 的邮件
@@ -1571,7 +1571,7 @@ npm ci && npm run build && npm start
 6. 答完提交 → 显示"9 / 12" + 四定律小计（AC-05）
 7. 刷新同一链接 → 显示"本周已填写"，**不显示任何旧答案**（AC-06）
 8. 点"重新填写"→ 确认覆盖 → 提交 → 后台查 `SELECT COUNT(*) FROM weeks` 仍为 1（AC-07）
-9. 打开 `http://localhost:3000/` → 趋势页 1 个点（显示"再填一周就能看到走势"）
+9. 打开 `http://localhost:1366/` → 趋势页 1 个点（显示"再填一周就能看到走势"）
 10. 后台改密码 → 退出 → 新密码登录 → 旧密码失败 5 次后锁定（AC-17）
 
 ### 13.2 自动化冒烟（`npm run smoke`，每次改动后必须过）

@@ -6,17 +6,18 @@
 
 | 路径 | 是什么 |
 |---|---|
-| `README.md` | **完整部署与运维手册（292 行）——部署时以它为准** |
+| `README.md` | **完整部署与运维手册（含 Docker 一键部署）——部署时以它为准** |
 | `DELIVERY.md` | 本卡，入口与验收结论 |
 | `evidence/VERDICT.md` | 验收裁决与全部证据索引 |
 | `deploy/weekly-review.service` | systemd 服务文件 |
+| `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/docker-entrypoint.sh` / `deploy/Caddyfile` | Docker 一键部署（可选，见 README） |
 | `.env.example` | 环境变量模板 |
 | `web/` + `server/` + `scripts/` | 前端三页 / 后端接口与调度 / 构建与备份脚本 |
 | `.design/` | 决策台账、技术规格、设计契约（留档，运行不需要） |
 
 ## 部署：只做三件事
 
-1. **照 README 第一节的六步部署**。前置：一台装了 Node 22 的 Linux VPS、一个域名和一个 163 邮箱。
+1. **照 README 部署**。前置：一台 Linux VPS、一个域名和一个 163 邮箱。装好 Docker 的可以用「Docker 一键部署」一节（不需要在宿主机装 Node）；否则走第一节的六步部署。
 2. **改 `.env` 的 `BASE_URL` 成你的真实域名**——这是最容易漏的一项。漏了邮件里的链接会指向 `example.com`，而且启动不报错。
 3. **生成 163 客户端授权码**（不是登录密码），在 `/admin` 后台填入。步骤在 README 第 4 节，配完点「发送测试邮件」验证。
 

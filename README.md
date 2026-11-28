@@ -15,7 +15,6 @@
 
 ```bash
 docker compose up -d --build
-curl -s http://127.0.0.1:1366/api/v1/health   # 期望 {"code":0,...}
 ```
 
 部署后用 `http://你的服务器IP:1366` 访问，打开 `/admin` 设后台密码即可。**不需要在 `.env` 里写 IP**：首次登录后台时会自动记录当前访问地址，邮件里的填写链接就用它。Docker 直接把应用发布到宿主机 `0.0.0.0:1366`，不需要 Caddy/nginx，也不需要域名。

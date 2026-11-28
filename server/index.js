@@ -21,13 +21,14 @@ async function main() {
   await migrate(db, { backupDir: cfg.backupDir })
   const filled = applyDefaults()
   if (filled.length > 0) log.info('settings.defaults_applied', { keys: filled.join(',') })
-  // base_url 由环境变量提供，库里这份只用于展示（SPEC §3.5 最后一行）
-  setMany({ base_url: cfg.baseUrl })
+  // base_url 显式配置时以环境变量为准；Docker 自动模式留空，
+  // 保留库里上次登录后台时记录的访问地址（见 server/http/capture-base-url.js）。
+  if (cfg.baseUrl) setMany({ base_url: cfg.baseUrl })
   recoverOrphans()
 
   const app = createApp()
   const server = app.listen(cfg.port, () => {
-    log.info('server.listening', { port: cfg.port, base_url: cfg.baseUrl, version: cfg.version, env: cfg.nodeEnv })
+    log.info('server.listening', { port: cfg.port, base_url: cfg.baseUrl, base_url_auto: cfg.baseUrlAuto, version: cfg.version, env: cfg.nodeEnv })
   })
   server.on('error', (e) => {
     fatal('server.listen_failed', e)

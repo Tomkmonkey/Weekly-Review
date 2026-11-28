@@ -363,7 +363,7 @@ CREATE INDEX IF NOT EXISTS idx_mail_log_created ON mail_log(created_at DESC);
 | `auth_lock_until` | int epoch ms | `0` | — | — |
 | `backup_last_at` | int epoch ms | `0` | — | — |
 | `backup_last_ok` | bool | `0` | — | — |
-| `base_url` | str | `""` | 必须由环境变量 `BASE_URL` 提供，**不在页面可改** | 需重启 |
+| `base_url` | str | `""` | 优先由环境变量 `BASE_URL` 提供；`BASE_URL_AUTO=1` 时留空，首次登录后台时自动记录当前访问地址，**不在页面可改** | 需重启（env）/ 即时（自动记录） |
 
 端口 / 数据路径 / 日志级别（PRD #17–#19）**不进 settings 表**：它们要在进程启动前读到，存在库里等于自己骗自己。后台页只读展示 + 标注"改 `Environment=` 后重启"。见 §15 偏离项 3。
 
@@ -1060,7 +1060,7 @@ weekly-review/
 ├── server/
 │   ├── index.js                 # 唯一入口：读 env → 开库 → 迁移 → 起调度 → listen（只装配）
 │   ├── app.js                   # express 装配：中间件顺序定死（见 §8.3）
-│   ├── config.js                # 读 env，缺 BASE_URL 即抛，导出冻结对象
+│   ├── config.js                # 读 env，缺 BASE_URL 且未开 BASE_URL_AUTO 即抛，导出冻结对象
 │   ├── log.js                   # log.info/warn/error → JSON lines stdout
 │   ├── db/
 │   │   ├── open.js              # new Database(path) + 4 条 pragma + 备份目录确保存在
@@ -1255,7 +1255,8 @@ app.use(errorHandler)                  // 最后：AppError → 信封；未知 
 ```bash
 PORT=1366
 DATA_DIR=./data
-BASE_URL=https://review.example.com     # 必填。邮件链接靠它拼。缺失启动即退出
+BASE_URL=                               # 邮件链接靠它拼；Docker 可留空并设 BASE_URL_AUTO=1
+BASE_URL_AUTO=0                         # 1 = 允许留空，首次登录后台时自动记录访问地址
 NODE_ENV=production
 LOG_LEVEL=info                          # debug|info|warn|error（需重启）
 COOKIE_SECURE=auto                      # auto|true|false（本地 http 调试用 false）
@@ -1265,7 +1266,7 @@ SESSION_SECRET=                         # 留空则自动生成到 data/keys/ses
 `config.js` 的校验规则（缺一即抛出，错误信息点名）：
 
 ```
-BASE_URL 缺失或不是 http(s):// 开头 → throw new Error('BASE_URL 必须配置，例如 https://review.example.com')
+BASE_URL 非空但不是 http(s):// 开头，或为空且 BASE_URL_AUTO!=1 → throw new Error('BASE_URL 必须配置…')
 PORT 非 1-65535 整数 → throw
 DATA_DIR 不存在 → mkdir -p；创建失败 → throw
 ```
@@ -1435,7 +1436,7 @@ sudo caddy reverse-proxy --from review.example.com --to 127.0.0.1:1366
 | 邮件发送 | `mail/send.js: send({to,subject,text,html})` → `{ok,smtp_code,smtp_response}` | nodemailer 10.6.1 + SMTP(465 SSL / STARTTLS) | `scheduler/dispatch.js`（主信、提醒）、`routes/admin-mail.js`（测试信、手工发） | 未配置 SMTP（`smtp_user` 或 `smtp_pass` 空）→ **不发信**，`events(mail_skipped, detail='smtp_not_configured')` | 永不抛给 HTTP 层（除测试接口）；失败写 `mail_log(ok=0)` + `events(mail_failed)`；占位回滚以便下 tick 重试，上限 5 次 |
 | 时间与周号 | `domain/clock.js: localNow(tz)` / `domain/iso-week.js: isoWeekOf(y,mo,d)` | `Intl.DateTimeFormat` + UTC 日历算术 | `scheduler/tick.js`、`routes/trends.js`、`routes/export.js`、`mail/templates.js` | `timezone='Asia/Shanghai'`（settings 默认值，读取时兜底） | 时区字符串非法 → **保存设置时即拒绝**（1001），不进入运行期；运行期读到非法值 → 退回默认值并 `log.error`（不回滚用户设置，避免"改个时区把系统改挂"） |
 | 数据库备份 | `store/backup.js: runBackup()` → `{ok, path, size, error}` | `better-sqlite3` 的 `db.backup(dest)` + 只读校验 | `scheduler/backup-job.js`（每日 03:00）、`scripts/backup.mjs`（手工） | 每日 03:00、保留 14+3 | 失败 → `events(backup_failed)` + `settings.backup_last_ok=0`，后台状态条提示；**不抛、不阻塞 tick** |
-| 配置读取 | `store/settings.js: getAll()` → 已解析类型的冻结对象 | SQLite `settings` 表 + §3.5 的类型表 | 全部路由与调度 | §3.5 的"默认"列 | 缺键 → 用默认值（不写回）；**类型不合法 → `log.error` + 用默认值**（配置在库里被手改坏时，宁可退回默认也不能让服务挂）；`BASE_URL` 等 env 缺失 → 启动即退出 |
+| 配置读取 | `store/settings.js: getAll()` → 已解析类型的冻结对象 | SQLite `settings` 表 + §3.5 的类型表 | 全部路由与调度 | §3.5 的"默认"列 | 缺键 → 用默认值（不写回）；**类型不合法 → `log.error` + 用默认值**（配置在库里被手改坏时，宁可退回默认也不能让服务挂）；`BASE_URL` 为空且未开 `BASE_URL_AUTO` → 启动即退出 |
 
 **孤儿能力检查：0 个。** 本轮不定义任何"预留接口""未来可扩展"的抽象：
 - 不做 `StorageAdapter`（本系统无上传）

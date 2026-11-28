@@ -21,7 +21,10 @@ services:
       NODE_ENV: production
       PORT: "1366"
       DATA_DIR: /data
-      BASE_URL: ${BASE_URL:?请在 .env 里填写 BASE_URL，例如 http://你的服务器IP:1366}
+      # 留空即可：首次登录后台时自动记录当前访问地址（http://IP:1366）。
+      # 想固定成域名时，在 .env 里显式设 BASE_URL。
+      BASE_URL: ${BASE_URL:-}
+      BASE_URL_AUTO: "1"
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SESSION_SECRET: ${SESSION_SECRET:-}

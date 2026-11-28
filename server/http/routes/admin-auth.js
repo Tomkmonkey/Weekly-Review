@@ -12,6 +12,7 @@ import {
   verifyPassword,
 } from '../auth.js'
 import { lockState, recordFailure, resetFailures } from '../ratelimit.js'
+import { captureBaseUrl } from '../capture-base-url.js'
 
 const router = Router()
 const MIN_PASSWORD_LEN = 12
@@ -48,6 +49,7 @@ router.post('/login', async (req, res) => {
     })
   }
   resetFailures(now)
+  captureBaseUrl(req)
   const exp = setSessionCookie(req, res, { sid: newSessionId() })
   return ok(res, { ok: true, expires_at_ms: exp })
 })
@@ -88,6 +90,7 @@ router.post('/password', async (req, res) => {
   const hash = await hashPassword(next)
   setMany({ admin_password_hash: hash }, now)
   resetFailures(now)
+  captureBaseUrl(req)
   // 不踢当前会话：先 +1 再对当前请求重发 cookie（PRD #16）
   bumpSessionVersion()
   const exp = setSessionCookie(req, res, { sid: newSessionId() })

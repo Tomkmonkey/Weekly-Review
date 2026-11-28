@@ -14,27 +14,25 @@
 不需要在宿主机装 Node。前提：Docker Engine 24+ 与 Compose v2（`docker compose version` 能输出版本）。
 
 ```bash
-cp .env.example .env
-# 改 .env：
-#   BASE_URL=http://你的服务器IP:1366
-#   COOKIE_SECURE=false
 docker compose up -d --build
 curl -s http://127.0.0.1:1366/api/v1/health   # 期望 {"code":0,...}
 ```
 
-部署后用 `http://你的服务器IP:1366` 访问。Docker 直接把应用发布到宿主机 `0.0.0.0:1366`，不需要 Caddy/nginx，也不需要域名。
+部署后用 `http://你的服务器IP:1366` 访问，打开 `/admin` 设后台密码即可。**不需要在 `.env` 里写 IP**：首次登录后台时会自动记录当前访问地址，邮件里的填写链接就用它。Docker 直接把应用发布到宿主机 `0.0.0.0:1366`，不需要 Caddy/nginx，也不需要域名。
 
 首次启动会自动创建 `./data`（数据库、备份、会话密钥都在里面），并把属主改成容器内的 `node`（uid 1000）。`docker compose down` 只停容器，不删数据。
 
 ### 访问与端口
 
 - 云安全组/防火墙放行 `1366/tcp`；不需要开 80/443。
-- 默认宿主端口 1366。要改就在 `.env` 设 `HOST_PORT`，同时把 `BASE_URL` 改成新的 `http://IP:端口` 并重启。
+- 默认宿主端口 1366。要改就在 `.env` 设 `HOST_PORT`，然后用新的 `http://IP:端口` 登录一次后台，地址会自动更新。
+- 想固定成域名（比如前面加自己的 HTTPS 反代），在 `.env` 设 `BASE_URL=https://你的域名`，并设 `COOKIE_SECURE=true`；显式 `BASE_URL` 会覆盖自动记录。
 - 这是 HTTP 直连，填写链接的 token 会明文经过网络；只建议在可信网络或自用 VPS 上使用。
+- 如果之前按旧教程在 `.env` 里设过 `BASE_URL` 或 `COOKIE_SECURE=true`，先删掉或改成正确值——`.env` 会覆盖自动模式。
 
 ### 数据与运维
 
-- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `1366`）。这两个是 Docker 专用变量，裸机部署忽略。
+- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `1366`）。这两个和可选的 `BASE_URL` 是 Docker 专用变量，裸机部署忽略。
 - 第一次使用：打开 `/admin` 设后台密码并填 SMTP，流程同第二节。
 - 数据库、备份都在宿主机 `./data`。备份落在 `./data/backup/`，宿主机直接可见。命令要带 `--user node`（`docker compose exec` 默认是 root，root 写的备份文件属主会不对）：
 
@@ -307,7 +305,7 @@ MaxRetentionSec=30day
 ## 五、本地开发
 
 ```bash
-cp .env.example .env      # BASE_URL=http://localhost:1366, COOKIE_SECURE=false
+cp .env.example .env      # 把 BASE_URL 改成 http://localhost:1366，COOKIE_SECURE=false
 npm ci
 npm run build             # 五项静态自检，不打包
 npm test                  # node --test：iso-week / clock / scoring / trends / submit

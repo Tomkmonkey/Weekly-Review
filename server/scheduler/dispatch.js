@@ -108,6 +108,9 @@ async function sendWeekly({ st, week, nowMs, manual = false }) {
     if (!isConfigured(st)) return skipOnce(week, 'smtp_not_configured', nowMs)
     if (recipientsOf(st).length === 0) return skipOnce(week, 'no_recipients', nowMs)
     if (week.mail_attempts >= MAX_ATTEMPTS) return { ok: false, reason: 'too_many_attempts' }
+    const cfg = getConfig()
+    const baseUrl = cfg.baseUrl || st.base_url
+    if (!baseUrl) return skipOnce(week, 'base_url_not_set', nowMs)
     if (weeks.claimWeekly(week.iso_year, week.iso_week, nowMs) !== 1) {
       return { ok: false, reason: 'already_claimed_or_sent' }
     }
@@ -115,7 +118,6 @@ async function sendWeekly({ st, week, nowMs, manual = false }) {
     const token = randomBytes(32).toString('base64url')
     rememberToken(week.id, token)
     const tokenExpiresAt = nowMs + st.link_ttl_days * 86400000
-    const cfg = getConfig()
     const wl = weekRangeLabel(week.week_start)
     const prev = weeks.previousSubmittedBefore(week.week_start)
     const digest = buildDigest({ prev, laws: prev ? weeks.lawStatsOf(prev.id) : [] })
@@ -123,9 +125,9 @@ async function sendWeekly({ st, week, nowMs, manual = false }) {
       label: wl.label,
       weekStart: wl.week_start,
       weekEnd: wl.week_end,
-      linkUrl: `${cfg.baseUrl}/f/${token}`,
+      linkUrl: `${baseUrl}/f/${token}`,
       digest,
-      baseUrl: cfg.baseUrl,
+      baseUrl,
     })
 
     const result = await sendToAll({ st, week, kind: manual ? 'manual' : 'weekly', tpl, nowMs })
@@ -149,6 +151,9 @@ async function sendReminder({ st, week, nowMs, manual = false }) {
   try {
     if (!isConfigured(st)) return skipOnce(week, 'smtp_not_configured', nowMs)
     if (recipientsOf(st).length === 0) return skipOnce(week, 'no_recipients', nowMs)
+    const cfg = getConfig()
+    const baseUrl = cfg.baseUrl || st.base_url
+    if (!baseUrl) return skipOnce(week, 'base_url_not_set', nowMs)
     if (weeks.claimReminder(week.id, nowMs) !== 1) return { ok: false, reason: 'already_claimed_or_sent' }
 
     let token = tokenCache.get(week.id)
@@ -158,14 +163,13 @@ async function sendReminder({ st, week, nowMs, manual = false }) {
       // 缓存丢失（进程重启）：换新 token，但不延长有效期
       weeks.replaceToken(week.id, token, nowMs)
     }
-    const cfg = getConfig()
     const wl = weekRangeLabel(week.week_start)
     const tpl = buildReminder({
       label: wl.label,
       weekStart: wl.week_start,
       weekEnd: wl.week_end,
-      linkUrl: `${cfg.baseUrl}/f/${token}`,
-      baseUrl: cfg.baseUrl,
+      linkUrl: `${baseUrl}/f/${token}`,
+      baseUrl,
     })
 
     const result = await sendToAll({ st, week, kind: manual ? 'manual' : 'reminder', tpl, nowMs })

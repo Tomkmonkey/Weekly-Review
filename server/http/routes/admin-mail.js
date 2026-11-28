@@ -12,6 +12,7 @@ import { send } from '../../mail/send.js'
 import { sendReminderNow, sendWeeklyNow } from '../../scheduler/dispatch.js'
 import { AppError, ERR, ok } from '../errors.js'
 import { email, int, oneOf } from '../validate.js'
+import { captureBaseUrl } from '../capture-base-url.js'
 
 const router = Router()
 
@@ -23,6 +24,7 @@ function recipientsOf(st) {
 }
 
 router.post('/mail/test', async (req, res) => {
+  captureBaseUrl(req)
   const st = getAll()
   const now = Date.now()
   if (!isConfigured(st)) throw new AppError(ERR.SMTP_NOT_CONFIGURED, { message: '邮件通道未配置' })
@@ -33,7 +35,14 @@ router.post('/mail/test', async (req, res) => {
   if (!to) throw new AppError(ERR.PARAM, { message: '参数不对：to', data: { field: 'to', reason: '没有收件人' } })
 
   const cfg = getConfig()
-  const tpl = buildTest({ baseUrl: cfg.baseUrl, at: isoLocal(now, st.timezone) })
+  const baseUrl = cfg.baseUrl || st.base_url
+  if (!baseUrl) {
+    throw new AppError(ERR.PARAM, {
+      message: '还没有记录站点地址：请用浏览器打开后台页并登录一次',
+      data: { field: 'base_url' },
+    })
+  }
+  const tpl = buildTest({ baseUrl, at: isoLocal(now, st.timezone) })
   const r = await send({ to, subject: tpl.subject, text: tpl.text, html: tpl.html })
 
   // 侧记 mail_log，不改任何 weeks 状态
@@ -72,6 +81,7 @@ router.get('/mail/logs', (req, res) => {
 })
 
 router.post('/dispatch/now', async (req, res) => {
+  captureBaseUrl(req)
   const st = getAll()
   const body = req.body ?? {}
   const kind = oneOf(body.kind, ['weekly', 'reminder'], { field: 'kind' })
@@ -119,6 +129,9 @@ function respond(res, r, kind) {
   if (r.reason === 'smtp_not_configured') throw new AppError(ERR.SMTP_NOT_CONFIGURED, { message: '邮件通道未配置' })
   if (r.reason === 'no_recipients') {
     throw new AppError(ERR.PARAM, { message: '参数不对：recipients', data: { field: 'recipients', reason: '还没设置收件人' } })
+  }
+  if (r.reason === 'base_url_not_set') {
+    throw new AppError(ERR.PARAM, { message: '还没有记录站点地址：请用浏览器打开后台页并登录一次', data: { field: 'base_url' } })
   }
   throw new AppError(ERR.SMTP_FAILED, {
     message: '邮件发送失败',

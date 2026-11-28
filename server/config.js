@@ -37,8 +37,12 @@ function readVersion() {
 
 export function loadConfig(env = process.env) {
   const baseUrlRaw = (env.BASE_URL ?? '').trim()
-  if (!/^https?:\/\//i.test(baseUrlRaw)) {
-    throw new Error('BASE_URL 必须配置，例如 https://review.example.com（当前为空或不是 http(s):// 开头）')
+  const baseUrlAuto = env.BASE_URL_AUTO === '1' || env.BASE_URL_AUTO === 'true'
+  if (baseUrlRaw && !/^https?:\/\//i.test(baseUrlRaw)) {
+    throw new Error('BASE_URL 必须是 http(s):// 开头，例如 https://review.example.com')
+  }
+  if (!baseUrlRaw && !baseUrlAuto) {
+    throw new Error('BASE_URL 必须配置，例如 https://review.example.com；Docker 部署可设 BASE_URL_AUTO=1，首次登录后台时自动记录访问地址')
   }
   const baseUrl = baseUrlRaw.replace(/\/+$/, '')
 
@@ -71,6 +75,7 @@ export function loadConfig(env = process.env) {
     backupDir: path.join(dataDir, 'backup'),
     keyFile: path.join(dataDir, 'keys', 'session.key'),
     baseUrl,
+    baseUrlAuto,
     nodeEnv: env.NODE_ENV || 'development',
     isProd: env.NODE_ENV === 'production',
     logLevel,

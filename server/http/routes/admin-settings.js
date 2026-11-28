@@ -6,6 +6,7 @@ import { getPublic, setMany } from '../../store/settings.js'
 import { AppError, ERR, ok } from '../errors.js'
 import { bool01, emailList, int, oneOf, str, timeOfDay, timezone as tzCheck } from '../validate.js'
 import { wake } from '../../scheduler/tick.js'
+import { captureBaseUrl } from '../capture-base-url.js'
 
 const router = Router()
 
@@ -44,14 +45,17 @@ function view(extra = {}) {
       port: cfg.port,
       data_dir: cfg.dataDir,
       log_level: cfg.logLevel,
-      base_url: cfg.baseUrl,
+      base_url: cfg.baseUrl || pub.base_url,
     },
     effects: EFFECTS,
     ...extra,
   }
 }
 
-router.get('/', (req, res) => ok(res, view()))
+router.get('/', (req, res) => {
+  captureBaseUrl(req)
+  return ok(res, view())
+})
 
 router.patch('/', (req, res) => {
   const body = req.body ?? {}

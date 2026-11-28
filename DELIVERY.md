@@ -10,7 +10,7 @@
 | `DELIVERY.md` | 本卡，入口与验收结论 |
 | `evidence/VERDICT.md` | 验收裁决与全部证据索引 |
 | `deploy/weekly-review.service` | systemd 服务文件 |
-| `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/docker-entrypoint.sh` / `deploy/Caddyfile` | Docker 一键部署（可选，见 README） |
+| `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/docker-entrypoint.sh` | Docker 一键部署（可选，见 README） |
 | `.env.example` | 环境变量模板 |
 | `web/` + `server/` + `scripts/` | 前端三页 / 后端接口与调度 / 构建与备份脚本 |
 | `.design/` | 决策台账、技术规格、设计契约（留档，运行不需要） |

@@ -9,35 +9,32 @@
 
 ---
 
-## Docker 一键部署（推荐）
+## Docker 一键部署（IP + 端口直连）
 
 不需要在宿主机装 Node。前提：Docker Engine 24+ 与 Compose v2（`docker compose version` 能输出版本）。
 
 ```bash
 cp .env.example .env
-# 改 .env 里的 BASE_URL（必须是真实域名，http(s):// 开头）与 COOKIE_SECURE
+# 改 .env：
+#   BASE_URL=http://你的服务器IP:1366
+#   COOKIE_SECURE=false
 docker compose up -d --build
 curl -s http://127.0.0.1:1366/api/v1/health   # 期望 {"code":0,...}
 ```
 
+部署后用 `http://你的服务器IP:1366` 访问。Docker 直接把应用发布到宿主机 `0.0.0.0:1366`，不需要 Caddy/nginx，也不需要域名。
+
 首次启动会自动创建 `./data`（数据库、备份、会话密钥都在里面），并把属主改成容器内的 `node`（uid 1000）。`docker compose down` 只停容器，不删数据。
 
-### HTTPS 入口
+### 访问与端口
 
-应用只绑定 `127.0.0.1:1366`，不直接对公网开放。**必须**在外面加 HTTPS 反代，二选一：
-
-- 用宿主机的 Caddy/nginx 指向 `127.0.0.1:1366`，配置同第六节。
-- 用镜像自带的 Caddy：在 `.env` 里加一行 `DOMAIN=review.example.com`（域名需已解析到本机，80/443 对公网开放），然后运行：
-
-```bash
-docker compose --profile https up -d --build
-```
-
-证书存在 `caddy-data` 卷里，自动续期。
+- 云安全组/防火墙放行 `1366/tcp`；不需要开 80/443。
+- 默认宿主端口 1366。要改就在 `.env` 设 `HOST_PORT`，同时把 `BASE_URL` 改成新的 `http://IP:端口` 并重启。
+- 这是 HTTP 直连，填写链接的 token 会明文经过网络；只建议在可信网络或自用 VPS 上使用。
 
 ### 数据与运维
 
-- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `1366`）。这两个和 `DOMAIN` 都是 Docker 专用变量，裸机部署忽略。
+- `DATA_DIR` 在 Docker 下固定为容器里的 `/data`，不用改；宿主路径用 `DATA_DIR_HOST`（默认 `./data`），宿主端口用 `HOST_PORT`（默认 `1366`）。这两个是 Docker 专用变量，裸机部署忽略。
 - 第一次使用：打开 `/admin` 设后台密码并填 SMTP，流程同第二节。
 - 数据库、备份都在宿主机 `./data`。备份落在 `./data/backup/`，宿主机直接可见。命令要带 `--user node`（`docker compose exec` 默认是 root，root 写的备份文件属主会不对）：
 

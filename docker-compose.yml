@@ -1,7 +1,5 @@
 # 一键部署：docker compose up -d --build
-# 默认只把应用绑到 127.0.0.1:1366，公网入口交给宿主机的 Caddy/nginx。
-# 需要自带 HTTPS 时：在 .env 里加 DOMAIN，然后
-#   docker compose --profile https up -d --build
+# 直接发布 0.0.0.0:1366，部署后用 http://服务器IP:1366 访问；不内置反代。
 name: weekly-review
 
 x-logging: &default-logging
@@ -17,14 +15,14 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      # 只绑回环，避免绕过 HTTPS 直接访问 1366（填写链接的 token 在 URL 里）。
-      - "127.0.0.1:${HOST_PORT:-1366}:1366"
+      # 直接发布到宿主所有网卡；云安全组/防火墙放行 1366。
+      - "0.0.0.0:${HOST_PORT:-1366}:1366"
     environment:
       NODE_ENV: production
       PORT: "1366"
       DATA_DIR: /data
-      BASE_URL: ${BASE_URL:?请在 .env 里填写 BASE_URL，例如 https://review.example.com}
-      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      BASE_URL: ${BASE_URL:?请在 .env 里填写 BASE_URL，例如 http://你的服务器IP:1366}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SESSION_SECRET: ${SESSION_SECRET:-}
     volumes:
@@ -41,34 +39,3 @@ services:
       retries: 3
       start_period: 20s
     logging: *default-logging
-
-  caddy:
-    image: caddy:2-alpine
-    profiles: ["https"]
-    restart: unless-stopped
-    # 忘记设 DOMAIN 时给一句人话，而不是让 Caddy 抛 Caddyfile 解析错误。
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        if [ -z "$$DOMAIN" ]; then
-          echo "DOMAIN 未设置：在 .env 里加 DOMAIN=你的域名（例如 review.example.com）" >&2
-          exit 1
-        fi
-        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      DOMAIN: ${DOMAIN:-}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      app:
-        condition: service_healthy
-    logging: *default-logging
-
-volumes:
-  caddy-data:
-  caddy-config:

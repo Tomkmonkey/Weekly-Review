@@ -1,5 +1,0 @@
-# 仅在使用 docker compose --profile https 时挂载进 caddy 容器。
-# DOMAIN 由 compose 从 .env 传入，例如 DOMAIN=review.example.com
-{$DOMAIN} {
-	reverse_proxy app:1366
-}
